@@ -54,7 +54,7 @@ dependencies {
     
     // HTTP client for Slack notifications
     implementation("io.ktor:ktor-client-core:3.6.1")
-    implementation("io.ktor:ktor-client-cio:3.6.1")
+    implementation("io.ktor:ktor-client-cio:3.6.2")
     implementation("io.ktor:ktor-client-content-negotiation:3.6.1")
     
     testImplementation(libs.ktor.server.test.host)
