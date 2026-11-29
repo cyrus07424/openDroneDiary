@@ -25,7 +25,7 @@ dependencies {
     implementation(libs.logback.classic)
     implementation("io.ktor:ktor-server-html-builder:3.6.1")
     implementation("io.ktor:ktor-server-sessions:3.6.2")
-    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.1")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
     implementation("io.ktor:ktor-server-status-pages:3.6.2")
     implementation("org.jetbrains.kotlinx:kotlinx-html-jvm:0.12.0")
     
