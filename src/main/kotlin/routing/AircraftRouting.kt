@@ -7,11 +7,14 @@ import com.opendronediary.service.DailyInspectionRecordService
 import com.opendronediary.service.DuplicateRegistrationException
 import com.opendronediary.service.FlightLogService
 import com.opendronediary.service.MaintenanceInspectionRecordService
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.html.respondHtml
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondRedirect
+import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -73,6 +76,20 @@ fun Route.configureAircraftRouting(
     dailyInspectionRecordService: DailyInspectionRecordService,
     maintenanceInspectionRecordService: MaintenanceInspectionRecordService
 ) {
+    route("/aircraft") {
+        get("/export.csv") {
+            val session = call.sessions.get<UserSession>()
+            if (session == null) {
+                call.respond(HttpStatusCode.Unauthorized)
+                return@get
+            }
+            val aircraft = aircraftService.getAllByUserId(session.userId)
+            val csv = utils.AircraftCsvExporter.export(aircraft)
+            call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"aircraft.csv\"")
+            call.respondText(csv, ContentType.Text.CSV.withCharset(Charsets.UTF_8))
+        }
+    }
+
     route("/aircraft/ui") {
         get {
             val session = call.sessions.get<UserSession>() ?: run {
@@ -93,6 +110,7 @@ fun Route.configureAircraftRouting(
                             div(classes = "card-header d-flex justify-content-between align-items-center") {
                                 h1(classes = "h4 mb-0") { +"機体台帳" }
                                 div {
+                                    a(href = "/aircraft/export.csv", classes = "btn btn-outline-success btn-sm me-2") { +"CSV" }
                                     a(href = "/dashboard", classes = "btn btn-outline-success btn-sm me-2") { +"ダッシュボード" }
                                     a(href = "/", classes = "btn btn-outline-secondary btn-sm") { +"トップ" }
                                 }
