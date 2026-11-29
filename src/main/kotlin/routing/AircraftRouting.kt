@@ -9,11 +9,13 @@ import com.opendronediary.service.FlightLogService
 import com.opendronediary.service.MaintenanceInspectionRecordService
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.withCharset
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.html.respondHtml
 import io.ktor.server.request.receiveParameters
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondRedirect
+import io.ktor.server.response.header
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
