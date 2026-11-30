@@ -17,6 +17,17 @@ import routing.bootstrapHead
 fun Route.configurePilotRouting(pilotService: PilotService) {
     // パイロット管理 API - Authentication required
     route("/pilots") {
+        get("/export.csv") {
+            val session = call.sessions.get<UserSession>()
+            if (session == null) {
+                call.respond(HttpStatusCode.Unauthorized)
+                return@get
+            }
+            val pilots = pilotService.getAllByUserId(session.userId)
+            val csv = utils.PilotCsvExporter.export(pilots)
+            call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"pilots.csv\"")
+            call.respondText(csv, ContentType.Text.CSV.withCharset(Charsets.UTF_8))
+        }
         get {
             val session = call.sessions.get<UserSession>()
             if (session == null) {
@@ -129,6 +140,7 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
                                     div(classes = "card-header d-flex justify-content-between align-items-center") {
                                         h1(classes = "card-title mb-0") { +"👨‍✈️ パイロット管理" }
                                         div {
+                                            a(href = "/pilots/export.csv", classes = "btn btn-outline-success btn-sm me-2") { +"CSV" }
                                             a(href = "/flightlogs/ui", classes = "btn btn-outline-primary btn-sm me-2") { +"飛行記録へ" }
                                             a(href = "/", classes = "btn btn-outline-secondary btn-sm") { +"トップへ" }
                                         }
