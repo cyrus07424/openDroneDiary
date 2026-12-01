@@ -111,7 +111,7 @@ fun Route.configureDailyInspectionRouting(
                                         form(action = "/dailyinspections", method = FormMethod.post) {
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検年月日" }
+                                                    label(classes = "form-label") { +"点検年月日"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectionDate"
                                                         type = InputType.date
@@ -119,7 +119,7 @@ fun Route.configureDailyInspectionRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"場所" }
+                                                    label(classes = "form-label") { +"場所"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "location"
                                                         placeholder = "点検場所を入力してください"
@@ -129,7 +129,7 @@ fun Route.configureDailyInspectionRouting(
                                             }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"実施者の氏名" }
+                                                    label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectorName"
                                                         placeholder = "実施者の氏名を入力してください"
@@ -190,7 +190,7 @@ fun Route.configureDailyInspectionRouting(
                                             hiddenInput { name = "_method"; value = "put" }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検年月日" }
+                                                    label(classes = "form-label") { +"点検年月日"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectionDate"
                                                         type = InputType.date
@@ -199,7 +199,7 @@ fun Route.configureDailyInspectionRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"場所" }
+                                                    label(classes = "form-label") { +"場所"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "location"
                                                         value = record.location
@@ -209,7 +209,7 @@ fun Route.configureDailyInspectionRouting(
                                             }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"実施者の氏名" }
+                                                    label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectorName"
                                                         value = record.inspectorName

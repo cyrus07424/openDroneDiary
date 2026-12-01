@@ -401,7 +401,7 @@ private fun kotlinx.html.FlowContent.aircraftForm(aircraft: Aircraft?, action: S
         if (updating) hiddenInput { name = "_method"; value = "put" }
         div(classes = "row") {
             div(classes = "col-md-4 mb-3") {
-                label(classes = "form-label") { +"登録記号" }
+                label(classes = "form-label") { +"登録記号"; requiredBadge() }
                 textInput(classes = "form-control") {
                     name = "registrationSymbol"
                     required = true
