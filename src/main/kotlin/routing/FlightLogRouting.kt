@@ -373,7 +373,7 @@ fun Route.configureFlightLogRouting(
                                         form(action = "/flightlogs/ui", method = FormMethod.post) {
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"飛行年月日" }
+                                                    label(classes = "form-label") { +"飛行年月日"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "flightDate"
                                                         type = InputType.date
@@ -381,7 +381,7 @@ fun Route.configureFlightLogRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"飛行させた者の氏名" }
+                                                    label(classes = "form-label") { +"飛行させた者の氏名"; requiredBadge() }
                                                     div(classes = "card border-warning") {
                                                         div(classes = "card-body p-3") {
                                                             // Radio button selection for pilot input method
@@ -565,7 +565,7 @@ fun Route.configureFlightLogRouting(
                                             }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"離陸時刻" }
+                                                    label(classes = "form-label") { +"離陸時刻"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "takeoffTime"
                                                         type = InputType.time
@@ -573,7 +573,7 @@ fun Route.configureFlightLogRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"着陸時刻" }
+                                                    label(classes = "form-label") { +"着陸時刻"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "landingTime"
                                                         type = InputType.time
@@ -1399,7 +1399,7 @@ fun Route.configureFlightLogRouting(
                                             hiddenInput { name = "_method"; value = "put" }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"飛行年月日" }
+                                                    label(classes = "form-label") { +"飛行年月日"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "flightDate"
                                                         type = InputType.date
@@ -1408,7 +1408,7 @@ fun Route.configureFlightLogRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"飛行させた者の氏名" }
+                                                    label(classes = "form-label") { +"飛行させた者の氏名"; requiredBadge() }
                                                     div(classes = "card border-warning") {
                                                         div(classes = "card-body p-3") {
                                                             // Radio button selection for pilot input method
@@ -1637,7 +1637,7 @@ fun Route.configureFlightLogRouting(
                                             }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"離陸時刻" }
+                                                    label(classes = "form-label") { +"離陸時刻"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "takeoffTime"
                                                         type = InputType.time
@@ -1646,7 +1646,7 @@ fun Route.configureFlightLogRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"着陸時刻" }
+                                                    label(classes = "form-label") { +"着陸時刻"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "landingTime"
                                                         type = InputType.time

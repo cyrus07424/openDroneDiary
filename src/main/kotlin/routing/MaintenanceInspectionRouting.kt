@@ -103,7 +103,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                         form(action = "/maintenanceinspections", method = FormMethod.post) {
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検年月日" }
+                                                    label(classes = "form-label") { +"点検年月日"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectionDate"
                                                         type = InputType.date
@@ -111,7 +111,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"場所" }
+                                                    label(classes = "form-label") { +"場所"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "location"
                                                         placeholder = "点検場所を入力してください"
@@ -121,7 +121,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                             }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"実施者の氏名" }
+                                                    label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectorName"
                                                         placeholder = "実施者の氏名を入力してください"
@@ -129,7 +129,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由" }
+                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由"; requiredBadge() }
                                                     textArea(classes = "form-control") { 
                                                         name = "contentAndReason"
                                                         placeholder = "内容・理由を入力してください"
@@ -189,7 +189,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                             hiddenInput { name = "_method"; value = "put" }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検年月日" }
+                                                    label(classes = "form-label") { +"点検年月日"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectionDate"
                                                         type = InputType.date
@@ -198,7 +198,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"場所" }
+                                                    label(classes = "form-label") { +"場所"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "location"
                                                         value = record.location
@@ -208,7 +208,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                             }
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"実施者の氏名" }
+                                                    label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "inspectorName"
                                                         value = record.inspectorName
@@ -216,7 +216,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由" }
+                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由"; requiredBadge() }
                                                     textArea(classes = "form-control") { 
                                                         name = "contentAndReason"
                                                         attributes["rows"] = "3"

@@ -200,7 +200,7 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
                                         form(action = "/pilots/ui", method = FormMethod.post) {
                                             div(classes = "row") {
                                                 div(classes = "col-md-4 mb-3") {
-                                                    label(classes = "form-label") { +"パイロット氏名" }
+                                                    label(classes = "form-label") { +"パイロット氏名"; requiredBadge() }
                                                     textInput(classes = "form-control") { 
                                                         name = "name"
                                                         placeholder = "パイロットの氏名を入力してください"
@@ -269,7 +269,7 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
                                         form(action = "/pilots/ui/${pilot.id}", method = FormMethod.post) {
                                             hiddenInput { name = "_method"; value = "put" }
                                             div(classes = "mb-3") {
-                                                label(classes = "form-label") { +"パイロット氏名" }
+                                                label(classes = "form-label") { +"パイロット氏名"; requiredBadge() }
                                                 textInput(classes = "form-control") { 
                                                     name = "name"
                                                     value = pilot.name
