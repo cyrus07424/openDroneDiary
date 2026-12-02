@@ -1,0 +1,80 @@
+package utils
+
+import com.opendronediary.model.FlightLog
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class FlightLogFilterTest {
+    private val logs = listOf(
+        FlightLog(
+            id = 1, flightDate = "2026-01-05", pilotName = "山田太郎", userId = 1,
+            takeoffLocation = "東京テスト場", landingLocation = "東京テスト場", aircraftId = 10
+        ),
+        FlightLog(
+            id = 2, flightDate = "2026-02-10", pilotName = "佐藤花子", userId = 1,
+            takeoffLocation = "Osaka Field", landingLocation = "Osaka Field", aircraftId = 20
+        ),
+        FlightLog(
+            id = 3, flightDate = "2026-03-15", pilotName = "山田太郎", userId = 1,
+            takeoffLandingLocation = "旧形式の場所", aircraftId = null
+        )
+    )
+
+    @Test
+    fun noCriteriaReturnsAll() {
+        val criteria = FlightLogFilterCriteria()
+        assertFalse(criteria.isActive)
+        assertEquals(listOf(1, 2, 3), FlightLogFilter.filter(logs, criteria).map { it.id })
+    }
+
+    @Test
+    fun filtersByDateRangeInclusive() {
+        val criteria = FlightLogFilterCriteria(fromDate = "2026-02-01", toDate = "2026-03-15")
+        assertTrue(criteria.isActive)
+        assertEquals(listOf(2, 3), FlightLogFilter.filter(logs, criteria).map { it.id })
+    }
+
+    @Test
+    fun filtersByKeywordAcrossLocationsAndPilotCaseInsensitive() {
+        assertEquals(
+            listOf(1),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(keyword = "東京")).map { it.id }
+        )
+        assertEquals(
+            listOf(2),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(keyword = "osaka")).map { it.id }
+        )
+        assertEquals(
+            listOf(1, 3),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(keyword = "山田")).map { it.id }
+        )
+        assertEquals(
+            listOf(3),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(keyword = "旧形式")).map { it.id }
+        )
+    }
+
+    @Test
+    fun filtersByAircraftAndCombinedConditions() {
+        assertEquals(
+            listOf(2),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(aircraftId = 20)).map { it.id }
+        )
+        assertEquals(
+            emptyList(),
+            FlightLogFilter.filter(
+                logs,
+                FlightLogFilterCriteria(keyword = "山田", aircraftId = 20)
+            ).map { it.id }
+        )
+    }
+
+    @Test
+    fun blankCriteriaAreIgnored() {
+        val criteria = FlightLogFilterCriteria(fromDate = " ", keyword = "  ")
+        assertFalse(criteria.isActive)
+        assertEquals(3, FlightLogFilter.filter(logs, criteria).size)
+    }
+}
