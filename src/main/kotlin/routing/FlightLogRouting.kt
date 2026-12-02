@@ -234,6 +234,13 @@ fun Route.configureFlightLogRouting(
             val pilots = pilotService.getAllByUserId(session.userId)
             val aircraft = aircraftService.getAllByUserId(session.userId)
             val aircraftById = aircraft.associateBy { it.id }
+            val filterCriteria = utils.FlightLogFilterCriteria(
+                fromDate = call.request.queryParameters["fromDate"],
+                toDate = call.request.queryParameters["toDate"],
+                keyword = call.request.queryParameters["keyword"],
+                aircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull()
+            )
+            val filteredFlightLogs = utils.FlightLogFilter.filter(flightLogs, filterCriteria)
             call.respondHtml {
                 head { 
                     bootstrapHead("飛行記録一覧")
@@ -273,6 +280,57 @@ fun Route.configureFlightLogRouting(
                                         if (flightLogs.isEmpty()) {
                                             div(classes = "alert alert-info") { +"まだ飛行記録がありません。下のフォームから新規作成してください。" }
                                         } else {
+                                            form(action = "/flightlogs/ui", method = FormMethod.get, classes = "row g-2 align-items-end mb-3") {
+                                                div(classes = "col-md-2") {
+                                                    label(classes = "form-label") { +"飛行日（開始）" }
+                                                    input(classes = "form-control", type = InputType.date, name = "fromDate") {
+                                                        value = filterCriteria.fromDate ?: ""
+                                                    }
+                                                }
+                                                div(classes = "col-md-2") {
+                                                    label(classes = "form-label") { +"飛行日（終了）" }
+                                                    input(classes = "form-control", type = InputType.date, name = "toDate") {
+                                                        value = filterCriteria.toDate ?: ""
+                                                    }
+                                                }
+                                                div(classes = "col-md-3") {
+                                                    label(classes = "form-label") { +"キーワード（場所・操縦者）" }
+                                                    input(classes = "form-control", type = InputType.text, name = "keyword") {
+                                                        value = filterCriteria.keyword ?: ""
+                                                        placeholder = "場所または操縦者名の一部"
+                                                    }
+                                                }
+                                                div(classes = "col-md-2") {
+                                                    label(classes = "form-label") { +"機体" }
+                                                    select(classes = "form-select") {
+                                                        name = "aircraftId"
+                                                        option {
+                                                            value = ""
+                                                            if (filterCriteria.aircraftId == null) selected = true
+                                                            +"すべて"
+                                                        }
+                                                        aircraft.forEach { ac ->
+                                                            option {
+                                                                value = ac.id.toString()
+                                                                if (filterCriteria.aircraftId == ac.id) selected = true
+                                                                +ac.displayName()
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                div(classes = "col-md-3") {
+                                                    submitInput(classes = "btn btn-primary btn-sm me-2") { value = "絞り込む" }
+                                                    if (filterCriteria.isActive) {
+                                                        a(href = "/flightlogs/ui", classes = "btn btn-outline-secondary btn-sm") { +"クリア" }
+                                                    }
+                                                }
+                                            }
+                                            p(classes = "text-muted") {
+                                                +"${filteredFlightLogs.size} 件表示（全 ${flightLogs.size} 件）"
+                                            }
+                                            if (filteredFlightLogs.isEmpty()) {
+                                                div(classes = "alert alert-warning") { +"条件に一致する飛行記録がありません。条件を変えてお試しください。" }
+                                            }
                                             div(classes = "table-responsive") {
                                                 table(classes = "table table-striped table-hover") {
                                                     thead(classes = "table-dark") {
@@ -288,7 +346,7 @@ fun Route.configureFlightLogRouting(
                                                         }
                                                     }
                                                     tbody {
-                                                        flightLogs.forEach { flightLog ->
+                                                        filteredFlightLogs.forEach { flightLog ->
                                                             tr {
                                                                 td { +flightLog.id.toString() }
                                                                 td {
