@@ -72,6 +72,25 @@ class FlightLogFilterTest {
     }
 
     @Test
+    fun sortsByFlightDate() {
+        assertEquals(
+            listOf(3, 2, 1),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(sort = FlightLogSort.DATE_DESC)).map { it.id }
+        )
+        assertEquals(
+            listOf(1, 2, 3),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(sort = FlightLogSort.DATE_ASC)).map { it.id }
+        )
+        // 未指定・不正なパラメータでは入力順を維持する
+        assertEquals(listOf(1, 2, 3), FlightLogFilter.filter(logs, FlightLogFilterCriteria()).map { it.id })
+        assertEquals(FlightLogSort.DATE_DESC, FlightLogSort.fromParam("date_desc"))
+        assertEquals(FlightLogSort.DATE_ASC, FlightLogSort.fromParam(" DATE_ASC "))
+        assertEquals(null, FlightLogSort.fromParam("unknown"))
+        assertEquals(null, FlightLogSort.fromParam(null))
+        assertTrue(FlightLogFilterCriteria(sort = FlightLogSort.DATE_ASC).isActive)
+    }
+
+    @Test
     fun blankCriteriaAreIgnored() {
         val criteria = FlightLogFilterCriteria(fromDate = " ", keyword = "  ")
         assertFalse(criteria.isActive)

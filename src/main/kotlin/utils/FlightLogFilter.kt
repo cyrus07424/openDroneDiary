@@ -5,15 +5,29 @@ import com.opendronediary.model.FlightLog
 /**
  * 飛行記録一覧の絞り込み条件。いずれも未指定（null / 空）なら条件なしとして扱う。
  */
+enum class FlightLogSort {
+    DATE_DESC,
+    DATE_ASC;
+
+    companion object {
+        fun fromParam(value: String?): FlightLogSort? = when (value?.trim()?.lowercase()) {
+            "date_desc" -> DATE_DESC
+            "date_asc" -> DATE_ASC
+            else -> null
+        }
+    }
+}
+
 data class FlightLogFilterCriteria(
     val fromDate: String? = null,
     val toDate: String? = null,
     val keyword: String? = null,
-    val aircraftId: Int? = null
+    val aircraftId: Int? = null,
+    val sort: FlightLogSort? = null
 ) {
     val isActive: Boolean
         get() = !fromDate.isNullOrBlank() || !toDate.isNullOrBlank() ||
-            !keyword.isNullOrBlank() || aircraftId != null
+            !keyword.isNullOrBlank() || aircraftId != null || sort != null
 }
 
 object FlightLogFilter {
@@ -25,7 +39,7 @@ object FlightLogFilter {
         val from = criteria.fromDate?.trim()?.takeIf { it.isNotEmpty() }
         val to = criteria.toDate?.trim()?.takeIf { it.isNotEmpty() }
         val keyword = criteria.keyword?.trim()?.takeIf { it.isNotEmpty() }?.lowercase()
-        return logs.filter { log ->
+        val filtered = logs.filter { log ->
             (from == null || log.flightDate >= from) &&
                 (to == null || log.flightDate <= to) &&
                 (criteria.aircraftId == null || log.aircraftId == criteria.aircraftId) &&
@@ -35,6 +49,11 @@ object FlightLogFilter {
                     log.takeoffLandingLocation,
                     log.pilotName
                 ).any { it.lowercase().contains(keyword) })
+        }
+        return when (criteria.sort) {
+            FlightLogSort.DATE_DESC -> filtered.sortedWith(compareByDescending<FlightLog> { it.flightDate }.thenByDescending { it.id })
+            FlightLogSort.DATE_ASC -> filtered.sortedWith(compareBy<FlightLog> { it.flightDate }.thenBy { it.id })
+            null -> filtered
         }
     }
 }

@@ -238,7 +238,8 @@ fun Route.configureFlightLogRouting(
                 fromDate = call.request.queryParameters["fromDate"],
                 toDate = call.request.queryParameters["toDate"],
                 keyword = call.request.queryParameters["keyword"],
-                aircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull()
+                aircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull(),
+                sort = utils.FlightLogSort.fromParam(call.request.queryParameters["sort"])
             )
             val filteredFlightLogs = utils.FlightLogFilter.filter(flightLogs, filterCriteria)
             call.respondHtml {
@@ -293,7 +294,7 @@ fun Route.configureFlightLogRouting(
                                                         value = filterCriteria.toDate ?: ""
                                                     }
                                                 }
-                                                div(classes = "col-md-3") {
+                                                div(classes = "col-md-2") {
                                                     label(classes = "form-label") { +"キーワード（場所・操縦者）" }
                                                     input(classes = "form-control", type = InputType.text, name = "keyword") {
                                                         value = filterCriteria.keyword ?: ""
@@ -318,7 +319,29 @@ fun Route.configureFlightLogRouting(
                                                         }
                                                     }
                                                 }
-                                                div(classes = "col-md-3") {
+                                                div(classes = "col-md-2") {
+                                                    label(classes = "form-label") { htmlFor = "flightLogSort"; +"並び順" }
+                                                    select(classes = "form-select") {
+                                                        id = "flightLogSort"
+                                                        name = "sort"
+                                                        option {
+                                                            value = ""
+                                                            if (filterCriteria.sort == null) selected = true
+                                                            +"標準"
+                                                        }
+                                                        option {
+                                                            value = "date_desc"
+                                                            if (filterCriteria.sort == utils.FlightLogSort.DATE_DESC) selected = true
+                                                            +"飛行日が新しい順"
+                                                        }
+                                                        option {
+                                                            value = "date_asc"
+                                                            if (filterCriteria.sort == utils.FlightLogSort.DATE_ASC) selected = true
+                                                            +"飛行日が古い順"
+                                                        }
+                                                    }
+                                                }
+                                                div(classes = "col-md-2") {
                                                     submitInput(classes = "btn btn-primary btn-sm me-2") { value = "絞り込む" }
                                                     if (filterCriteria.isActive) {
                                                         a(href = "/flightlogs/ui", classes = "btn btn-outline-secondary btn-sm") { +"クリア" }
