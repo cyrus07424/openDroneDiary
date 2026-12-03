@@ -320,8 +320,9 @@ fun Route.configureFlightLogRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-2") {
-                                                    label(classes = "form-label") { +"並び順" }
+                                                    label(classes = "form-label") { htmlFor = "flightLogSort"; +"並び順" }
                                                     select(classes = "form-select") {
+                                                        id = "flightLogSort"
                                                         name = "sort"
                                                         option {
                                                             value = ""
