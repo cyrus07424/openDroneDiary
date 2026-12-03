@@ -78,6 +78,18 @@ class FlightLogFilterIntegrationTest {
         assertTrue(byDate.contains("Beta飛行場"), "日付範囲内の記録が表示されること")
         assertFalse(byDate.contains("Alpha飛行場"), "日付範囲外の記録が表示されないこと")
 
+        val sortedAsc = fetch("/flightlogs/ui?sort=date_asc")
+        assertTrue(sortedAsc.contains("並び順"), "並び替えの選択欄が表示されること")
+        assertTrue(
+            sortedAsc.indexOf("Alpha飛行場") < sortedAsc.indexOf("Beta飛行場"),
+            "date_asc では古い飛行日の記録が先に表示されること"
+        )
+        val sortedDesc = fetch("/flightlogs/ui?sort=date_desc")
+        assertTrue(
+            sortedDesc.indexOf("Beta飛行場") < sortedDesc.indexOf("Alpha飛行場"),
+            "date_desc では新しい飛行日の記録が先に表示されること"
+        )
+
         val noMatch = fetch("/flightlogs/ui?keyword=存在しない場所")
         assertTrue(noMatch.contains("条件に一致する飛行記録がありません"), "一致なしの案内が表示されること")
     }
