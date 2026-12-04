@@ -30,6 +30,23 @@ class DailyInspectionCsvExporterTest {
         )
     }
 
+    @Test
+    fun sortsByParsedDateAndSanitizesFormulaLikeCells() {
+        val records = listOf(
+            record(3, "not-a-date", "later"),
+            record(2, "2026-10-01", "=1+1"),
+            record(1, "2026-2-01", "feb")
+        )
+
+        assertEquals(
+            "\uFEFF点検年月日,場所,実施者,登録記号,機体全般,プロペラ,フレーム,通信系統,推進系統,電源系統,自動制御系統,操縦装置,バッテリー・燃料,特記事項\n" +
+                "2026-2-01,feb,inspector,,未記入,未記入,未記入,未記入,未記入,未記入,未記入,未記入,未記入,\n" +
+                "2026-10-01,'=1+1,inspector,,未記入,未記入,未記入,未記入,未記入,未記入,未記入,未記入,未記入,\n" +
+                "not-a-date,later,inspector,,未記入,未記入,未記入,未記入,未記入,未記入,未記入,未記入,未記入,\n",
+            DailyInspectionCsvExporter.export(records, emptyMap())
+        )
+    }
+
     private fun record(
         id: Int,
         date: String,
