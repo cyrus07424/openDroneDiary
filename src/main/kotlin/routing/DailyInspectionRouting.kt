@@ -44,7 +44,10 @@ fun Route.configureDailyInspectionRouting(
                                 div(classes = "card") {
                                     div(classes = "card-header d-flex justify-content-between align-items-center") {
                                         h1(classes = "card-title mb-0") { +"日常点検記録一覧" }
-                                        a(href = "/", classes = "btn btn-outline-primary btn-sm") { +"トップへ" }
+                                        div {
+                                            a(href = "/dailyinspections/export.csv", classes = "btn btn-outline-success btn-sm me-2") { +"CSV" }
+                                            a(href = "/", classes = "btn btn-outline-primary btn-sm") { +"トップへ" }
+                                        }
                                     }
                                     div(classes = "card-body") {
                                         if (dailyInspectionRecords.isEmpty()) {
@@ -340,6 +343,18 @@ fun Route.configureDailyInspectionRouting(
     
     // Daily Inspection Record routes
     route("/dailyinspections") {
+        get("/export.csv") {
+            val session = call.sessions.get<UserSession>()
+            if (session == null) {
+                call.respond(HttpStatusCode.Unauthorized)
+                return@get
+            }
+            val records = dailyInspectionRecordService.getAllByUserId(session.userId)
+            val aircraftById = aircraftService.getAllByUserId(session.userId).associateBy { it.id }
+            val csv = utils.DailyInspectionCsvExporter.export(records, aircraftById)
+            call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"daily-inspections.csv\"")
+            call.respondText(csv, ContentType.Text.CSV.withCharset(Charsets.UTF_8))
+        }
         get {
             val session = call.sessions.get<UserSession>()
             if (session == null) {
