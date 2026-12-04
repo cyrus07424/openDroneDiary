@@ -43,12 +43,21 @@ object DailyInspectionCsvExporter {
         }
     }
 
-    private fun parseDate(value: String): java.time.LocalDate? =
-        try {
-            java.time.LocalDate.parse(value.trim())
+    private val lenientFormatter: java.time.format.DateTimeFormatter =
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-M-d")
+
+    private fun parseDate(value: String): java.time.LocalDate? {
+        val text = value.trim()
+        return try {
+            java.time.LocalDate.parse(text)
         } catch (e: Exception) {
-            null
+            try {
+                java.time.LocalDate.parse(text, lenientFormatter)
+            } catch (e2: Exception) {
+                null
+            }
         }
+    }
 
     // 数式として解釈され得る先頭文字を持つ値は、文字列として扱わせるため ' を前置する
     private fun sanitize(value: String?): String? {
