@@ -19,7 +19,7 @@ object DailyInspectionCsvExporter {
                 aircraft?.registrationSymbol
             ) + DailyInspectionChecklist.items.map { DailyInspectionChecklist.labelOf(values[it.field]) } +
                 listOf(record.inspectionResult)
-            cells.joinToString(",") { FlightLogCsvExporter.csvCell(sanitize(it)) }
+            cells.joinToString(",") { FlightLogCsvExporter.csvCell(it) }
         }
         val headerLine = headers.joinToString(",") { FlightLogCsvExporter.csvCell(it) }
         return "\uFEFF$headerLine\n$body\n"
@@ -57,11 +57,5 @@ object DailyInspectionCsvExporter {
                 null
             }
         }
-    }
-
-    // 数式として解釈され得る先頭文字を持つ値は、文字列として扱わせるため ' を前置する
-    private fun sanitize(value: String?): String? {
-        if (value.isNullOrEmpty()) return value
-        return if (value[0] in "=+-@\t\r") "'$value" else value
     }
 }
