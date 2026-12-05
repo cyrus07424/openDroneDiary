@@ -73,12 +73,19 @@ object FlightLogCsvExporter {
     }
 
     fun csvCell(value: String?): String {
-        val text = value ?: ""
-        val escaped = text.replace("\"", "\"\"")
-        return if (text.contains(',') || text.contains('"') || text.contains('\n') || text.contains('\r')) {
+        val sanitized = sanitizeFormula(value ?: "")
+        val escaped = sanitized.replace("\"", "\"\"")
+        return if (sanitized.contains(',') || sanitized.contains('"') || sanitized.contains('\n') || sanitized.contains('\r')) {
             "\"$escaped\""
         } else {
             escaped
         }
+    }
+
+    // 数式として解釈され得る先頭文字を持つ値は、文字列として扱わせるため ' を前置する。
+    // 全てのCSV出力はこのヘルパーを経由するため、ここで一括して対策する
+    private fun sanitizeFormula(text: String): String {
+        if (text.isEmpty()) return text
+        return if (text[0] in "=+-@\t\r") "'$text" else text
     }
 }

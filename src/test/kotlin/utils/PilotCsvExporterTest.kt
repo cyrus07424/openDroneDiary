@@ -15,6 +15,19 @@ class PilotCsvExporterTest {
     }
 
     @Test
+    fun sanitizesFormulaLikeCells() {
+        val pilots = listOf(
+            Pilot(id = 1, name = "=1+1", userId = 1, skillCertificateNumber = "@evil")
+        )
+
+        assertEquals(
+            "\uFEFFパイロット氏名,技能証明番号,登録日時\n" +
+                "'=1+1,'@evil,\n",
+            PilotCsvExporter.export(pilots)
+        )
+    }
+
+    @Test
     fun sortsRowsAndEscapesCellsWithNullFields() {
         val pilots = listOf(
             Pilot(id = 2, name = "second", userId = 1),

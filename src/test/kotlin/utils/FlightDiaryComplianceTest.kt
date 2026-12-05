@@ -104,6 +104,17 @@ class FlightDiaryComplianceTest {
     }
 
     @Test
+    fun csvCellSanitizesFormulaLikeValues() {
+        assertEquals("'=1+1", FlightLogCsvExporter.csvCell("=1+1"))
+        assertEquals("'+1+1", FlightLogCsvExporter.csvCell("+1+1"))
+        assertEquals("'-1+1", FlightLogCsvExporter.csvCell("-1+1"))
+        assertEquals("'@SUM(A1:A10)", FlightLogCsvExporter.csvCell("@SUM(A1:A10)"))
+        assertEquals("plain", FlightLogCsvExporter.csvCell("plain"))
+        assertEquals("", FlightLogCsvExporter.csvCell(null))
+        assertEquals("", FlightLogCsvExporter.csvCell(""))
+    }
+
+    @Test
     fun csvEscapesCellsAndStartsWithBom() {
         assertEquals("\"a,b\"", FlightLogCsvExporter.csvCell("a,b"))
         assertEquals("\"say \"\"hi\"\"\"", FlightLogCsvExporter.csvCell("say \"hi\""))
