@@ -12,7 +12,7 @@ import kotlinx.html.a
 import kotlinx.html.br
 import kotlinx.html.button
 import kotlinx.html.checkBoxInput
-import kotlinx.html.datalist
+import kotlinx.html.dataList
 import kotlinx.html.div
 import kotlinx.html.h5
 import kotlinx.html.id
@@ -53,7 +53,7 @@ fun FlowContent.inspectorNameInput(pilots: List<Pilot>, currentValue: String?, l
         }
     }
     if (pilots.isNotEmpty()) {
-        datalist {
+        dataList {
             id = listId
             pilots.forEach { pilot ->
                 option {
