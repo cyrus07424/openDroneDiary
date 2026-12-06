@@ -47,8 +47,8 @@ fun Application.configureRouting() {
         configureDashboardRouting(aircraftService, flightLogService, dailyInspectionRecordService, maintenanceInspectionRecordService)
         configureAircraftRouting(aircraftService, flightLogService, dailyInspectionRecordService, maintenanceInspectionRecordService)
         configureFlightLogRouting(flightLogService, slackService, pilotService, aircraftService)
-        configureDailyInspectionRouting(dailyInspectionRecordService, slackService, aircraftService, flightLogService)
-        configureMaintenanceInspectionRouting(maintenanceInspectionRecordService, slackService, aircraftService, flightLogService)
+        configureDailyInspectionRouting(dailyInspectionRecordService, slackService, aircraftService, flightLogService, pilotService)
+        configureMaintenanceInspectionRouting(maintenanceInspectionRecordService, slackService, aircraftService, flightLogService, pilotService)
         configurePilotRouting(pilotService)
     }
 }

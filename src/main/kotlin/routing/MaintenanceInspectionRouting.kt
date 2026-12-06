@@ -20,7 +20,8 @@ fun Route.configureMaintenanceInspectionRouting(
     maintenanceInspectionRecordService: MaintenanceInspectionRecordService,
     slackService: SlackService,
     aircraftService: com.opendronediary.service.AircraftService,
-    flightLogService: com.opendronediary.service.FlightLogService
+    flightLogService: com.opendronediary.service.FlightLogService,
+    pilotService: com.opendronediary.service.PilotService
 ) {
     // Maintenance Inspection Record UI routes
     route("/maintenanceinspections/ui") {
@@ -32,6 +33,7 @@ fun Route.configureMaintenanceInspectionRouting(
             }
             val maintenanceInspectionRecords = maintenanceInspectionRecordService.getAllByUserId(session.userId)
             val aircraft = aircraftService.getAllByUserId(session.userId)
+            val pilots = pilotService.getAllByUserId(session.userId)
             val aircraftById = aircraft.associateBy { it.id }
             call.respondHtml {
                 head { bootstrapHead("点検整備記録一覧") }
@@ -122,11 +124,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
-                                                    textInput(classes = "form-control") { 
-                                                        name = "inspectorName"
-                                                        placeholder = "実施者の氏名を入力してください"
-                                                        required = true
-                                                    }
+                                                    inspectorNameInput(pilots, null, "maintenance-inspector-pilots")
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由"; requiredBadge() }
@@ -168,6 +166,7 @@ fun Route.configureMaintenanceInspectionRouting(
             val id = call.parameters["id"]?.toIntOrNull()
             val record = id?.let { maintenanceInspectionRecordService.getByIdAndUserId(it, session.userId) }
             val aircraft = aircraftService.getAllByUserId(session.userId)
+            val pilots = pilotService.getAllByUserId(session.userId)
             if (record == null) {
                 call.respond(HttpStatusCode.NotFound)
                 return@get
@@ -209,11 +208,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
-                                                    textInput(classes = "form-control") { 
-                                                        name = "inspectorName"
-                                                        value = record.inspectorName
-                                                        required = true
-                                                    }
+                                                    inspectorNameInput(pilots, record.inspectorName, "maintenance-inspector-pilots-edit")
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由"; requiredBadge() }

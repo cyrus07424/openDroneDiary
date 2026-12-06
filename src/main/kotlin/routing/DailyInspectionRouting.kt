@@ -20,7 +20,8 @@ fun Route.configureDailyInspectionRouting(
     dailyInspectionRecordService: DailyInspectionRecordService,
     slackService: SlackService,
     aircraftService: com.opendronediary.service.AircraftService,
-    flightLogService: com.opendronediary.service.FlightLogService
+    flightLogService: com.opendronediary.service.FlightLogService,
+    pilotService: com.opendronediary.service.PilotService
 ) {
     // Daily Inspection Record UI routes
     route("/dailyinspections/ui") {
@@ -32,6 +33,7 @@ fun Route.configureDailyInspectionRouting(
             }
             val dailyInspectionRecords = dailyInspectionRecordService.getAllByUserId(session.userId)
             val aircraft = aircraftService.getAllByUserId(session.userId)
+            val pilots = pilotService.getAllByUserId(session.userId)
             val aircraftById = aircraft.associateBy { it.id }
             call.respondHtml {
                 head { bootstrapHead("日常点検記録一覧") }
@@ -133,11 +135,7 @@ fun Route.configureDailyInspectionRouting(
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
-                                                    textInput(classes = "form-control") { 
-                                                        name = "inspectorName"
-                                                        placeholder = "実施者の氏名を入力してください"
-                                                        required = true
-                                                    }
+                                                    inspectorNameInput(pilots, null, "daily-inspector-pilots")
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"特記事項" }
@@ -172,6 +170,7 @@ fun Route.configureDailyInspectionRouting(
             val id = call.parameters["id"]?.toIntOrNull()
             val record = id?.let { dailyInspectionRecordService.getByIdAndUserId(it, session.userId) }
             val aircraft = aircraftService.getAllByUserId(session.userId)
+            val pilots = pilotService.getAllByUserId(session.userId)
             if (record == null) {
                 call.respond(HttpStatusCode.NotFound)
                 return@get
@@ -213,11 +212,7 @@ fun Route.configureDailyInspectionRouting(
                                             div(classes = "row") {
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"実施者の氏名"; requiredBadge() }
-                                                    textInput(classes = "form-control") { 
-                                                        name = "inspectorName"
-                                                        value = record.inspectorName
-                                                        required = true
-                                                    }
+                                                    inspectorNameInput(pilots, record.inspectorName, "daily-inspector-pilots-edit")
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"特記事項" }

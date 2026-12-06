@@ -3,6 +3,7 @@ package routing
 import com.opendronediary.model.Aircraft
 import com.opendronediary.model.DailyInspectionRecord
 import com.opendronediary.model.FlightLog
+import com.opendronediary.model.Pilot
 import com.opendronediary.service.PilotService
 import io.ktor.http.Parameters
 import kotlinx.html.FlowContent
@@ -11,6 +12,7 @@ import kotlinx.html.a
 import kotlinx.html.br
 import kotlinx.html.button
 import kotlinx.html.checkBoxInput
+import kotlinx.html.dataList
 import kotlinx.html.div
 import kotlinx.html.h5
 import kotlinx.html.id
@@ -32,6 +34,36 @@ import utils.DailyInspectionChecklist
 import utils.SpecificFlightCatalog
 
 fun String?.blankToNull(): String? = this?.trim()?.ifEmpty { null }
+
+/**
+ * 点検系フォームの「実施者の氏名」入力欄。
+ * 登録済みパイロットがいれば datalist で氏名を候補提示し、表記ゆれを防ぐ。
+ * 保存形式は従来どおり氏名の文字列で、未登録の実施者も自由入力できる。
+ */
+fun FlowContent.inspectorNameInput(pilots: List<Pilot>, currentValue: String?, listId: String) {
+    textInput(classes = "form-control") {
+        name = "inspectorName"
+        placeholder = "実施者の氏名を入力してください"
+        required = true
+        if (currentValue != null) {
+            value = currentValue
+        }
+        if (pilots.isNotEmpty()) {
+            attributes["list"] = listId
+        }
+    }
+    if (pilots.isNotEmpty()) {
+        dataList {
+            id = listId
+            pilots.forEach { pilot ->
+                option {
+                    value = pilot.name
+                }
+            }
+        }
+        small(classes = "form-text text-muted") { +"登録済みパイロットから選べます。未登録の方はそのまま入力してください。" }
+    }
+}
 
 fun FlightLog.bindFlightCompliance(params: Parameters, pilotService: PilotService, userId: Int): FlightLog {
     val fromForm = params["skillCertificateNumber"].blankToNull()
