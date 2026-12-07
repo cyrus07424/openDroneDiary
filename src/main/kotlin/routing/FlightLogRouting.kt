@@ -380,7 +380,15 @@ fun Route.configureFlightLogRouting(
                                                                         small(classes = "text-muted") { +categories }
                                                                     }
                                                                 }
-                                                                td { +(flightLog.aircraftId?.let { aircraftById[it]?.registrationSymbol } ?: "—") }
+                                                                td {
+                                                                    val symbol = flightLog.aircraftId?.let { aircraftById[it]?.registrationSymbol }
+                                                                    if (symbol != null) {
+                                                                        +symbol
+                                                                    } else {
+                                                                        +"— "
+                                                                        span(classes = "badge bg-warning text-dark") { +"機体未設定" }
+                                                                    }
+                                                                }
                                                                 td { 
                                                                     // Use new fields if available, fallback to legacy field
                                                                     if (!flightLog.takeoffLocation.isNullOrEmpty() && !flightLog.landingLocation.isNullOrEmpty()) {
