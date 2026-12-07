@@ -109,6 +109,11 @@ object MaintenanceInspectionRecords : Table() {
     val userId = integer("user_id").references(Users.id)
     val aircraftId = integer("aircraft_id").references(Aircrafts.id, onDelete = ReferenceOption.SET_NULL).nullable()
     val totalFlightTime = varchar("total_flight_time", 20).nullable()
+    // 様式3の記載事項に合わせた内訳（従来の一体欄 content_and_reason と併せて保持する）
+    val content = varchar("content", 1000).nullable()
+    val reason = varchar("reason", 1000).nullable()
+    val replacedParts = varchar("replaced_parts", 500).nullable()
+    val notes = varchar("notes", 1000).nullable()
     val createdAt = datetime("created_at").default(LocalDateTime.now())
     val updatedAt = datetime("updated_at").default(LocalDateTime.now())
     
