@@ -266,7 +266,7 @@ fun HTML.loginPage(state: LoginFormState) {
                                         if (hasError) attributes["autofocus"] = ""
                                     }
                                     if (hasError) {
-                                        invalidFeedback("メールアドレスとパスワードを確認してください。")
+                                        invalidFeedback(state.errorMessage ?: "メールアドレスとパスワードを確認してください。")
                                     }
                                 }
                                 div(classes = "d-grid") {
@@ -779,7 +779,7 @@ fun Route.configureTopAndAuthRouting(
                 loginPage(
                     LoginFormState(
                         email = email,
-                        errorMessage = "メールアドレスまたはパスワードが間違っています。"
+                        errorMessage = "メールアドレスとパスワードを確認してください。"
                     )
                 )
             }
