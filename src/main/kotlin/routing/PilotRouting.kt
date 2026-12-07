@@ -168,11 +168,7 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
                                                                     strong { +pilot.name }
                                                                 }
                                                                 td { +(pilot.skillCertificateNumber ?: "—") }
-                                                                td { 
-                                                                    pilot.createdAt?.let { 
-                                                                        +it.toString().substring(0, 19).replace("T", " ")
-                                                                    } ?: "不明" 
-                                                                }
+                                                                td { +utils.DateTimeDisplay.formatUtcToJst(pilot.createdAt, "不明") }
                                                                 td(classes = "text-center") {
                                                                     a(href = "/pilots/ui/${pilot.id}", classes = "btn btn-sm btn-outline-primary me-2") { +"編集" }
                                                                     form(action = "/pilots/ui/${pilot.id}", method = FormMethod.post, classes = "d-inline") {
