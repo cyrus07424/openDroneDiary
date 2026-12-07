@@ -238,12 +238,7 @@ fun HTML.loginPage(state: LoginFormState) {
                             h1(classes = "card-title mb-0") { +"ログイン" }
                         }
                         div(classes = "card-body") {
-                            if (state.errorMessage != null) {
-                                div(classes = "alert alert-danger") {
-                                    attributes["role"] = "alert"
-                                    +state.errorMessage
-                                }
-                            }
+                            // 認証エラーは入力欄直下の invalid-feedback に一本化し、バナーは併記しない
                             form(action = "/login", method = FormMethod.post) {
                                 div(classes = "mb-3") {
                                     label(classes = "form-label") {
