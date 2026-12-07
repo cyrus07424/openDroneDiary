@@ -238,12 +238,7 @@ fun HTML.loginPage(state: LoginFormState) {
                             h1(classes = "card-title mb-0") { +"ログイン" }
                         }
                         div(classes = "card-body") {
-                            if (state.errorMessage != null) {
-                                div(classes = "alert alert-danger") {
-                                    attributes["role"] = "alert"
-                                    +state.errorMessage
-                                }
-                            }
+                            // 認証エラーは入力欄直下の invalid-feedback に一本化し、バナーは併記しない
                             form(action = "/login", method = FormMethod.post) {
                                 div(classes = "mb-3") {
                                     label(classes = "form-label") {
@@ -271,7 +266,7 @@ fun HTML.loginPage(state: LoginFormState) {
                                         if (hasError) attributes["autofocus"] = ""
                                     }
                                     if (hasError) {
-                                        invalidFeedback("メールアドレスとパスワードを確認してください。")
+                                        invalidFeedback(state.errorMessage ?: "メールアドレスとパスワードを確認してください。")
                                     }
                                 }
                                 div(classes = "d-grid") {
@@ -784,7 +779,7 @@ fun Route.configureTopAndAuthRouting(
                 loginPage(
                     LoginFormState(
                         email = email,
-                        errorMessage = "メールアドレスまたはパスワードが間違っています。"
+                        errorMessage = "メールアドレスとパスワードを確認してください。"
                     )
                 )
             }
