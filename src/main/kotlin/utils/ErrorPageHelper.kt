@@ -60,6 +60,15 @@ object ErrorPageHelper {
                                     div(classes = "d-grid gap-2") {
                                         a(href = "/", classes = "btn btn-primary") { +"トップページに戻る" }
                                     }
+                                    // 主要機能への導線（ログインが必要なページはログイン画面へ誘導される）
+                                    div(classes = "d-flex flex-wrap gap-2 mt-3") {
+                                        a(href = "/dashboard", classes = "btn btn-outline-secondary btn-sm") { +"ダッシュボード" }
+                                        a(href = "/flightlogs/ui", classes = "btn btn-outline-secondary btn-sm") { +"飛行記録" }
+                                        a(href = "/dailyinspections/ui", classes = "btn btn-outline-secondary btn-sm") { +"日常点検" }
+                                        a(href = "/maintenanceinspections/ui", classes = "btn btn-outline-secondary btn-sm") { +"点検整備" }
+                                        a(href = "/aircraft/ui", classes = "btn btn-outline-secondary btn-sm") { +"機体台帳" }
+                                        a(href = "/pilots/ui", classes = "btn btn-outline-secondary btn-sm") { +"パイロット管理" }
+                                    }
                                 }
                             }
                         }
