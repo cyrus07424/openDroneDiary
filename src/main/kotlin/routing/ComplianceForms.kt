@@ -114,6 +114,13 @@ fun FlightLog.bindFlightCompliance(params: Parameters, pilotService: PilotServic
     )
 }
 
+/** 様式1の不具合記事欄（発生年月日・処置年月日・確認者氏名）をフォーム値から取り込む。 */
+fun FlightLog.bindIssueDetails(params: Parameters): FlightLog = copy(
+    issueOccurredDate = params["issueOccurredDate"].blankToNull(),
+    issueResolvedDate = params["issueResolvedDate"].blankToNull(),
+    issueConfirmer = params["issueConfirmer"].blankToNull()
+)
+
 fun Parameters.bindDailyInspection(id: Int, userId: Int): DailyInspectionRecord {
     val values = DailyInspectionChecklist.items.associate { item ->
         val raw = this[item.field].blankToNull()

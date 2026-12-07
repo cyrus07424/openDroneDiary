@@ -11,7 +11,10 @@ data class FlightLog(
     val flightDuration: String? = null, // 飛行時間 (legacy field)
     val pilotName: String, // 飛行させた者の氏名 (free text or name from selected pilot)
     val pilotId: Int? = null, // 登録済みパイロットのID (optional, if selected from registered pilots)
-    val issuesAndResponses: String? = null, // 不具合やその対応 (optional)
+    val issuesAndResponses: String? = null, // 不具合事項・処置内容 (optional)
+    val issueOccurredDate: String? = null, // 不具合の発生年月日（様式1の記事欄）
+    val issueResolvedDate: String? = null, // 不具合への処置年月日（様式1の記事欄）
+    val issueConfirmer: String? = null, // 不具合・処置の確認者氏名（様式1の記事欄）
     val userId: Int,
     // New enhanced fields
     val takeoffLocation: String? = null, // 離陸場所

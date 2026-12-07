@@ -45,6 +45,10 @@ object FlightLogs : Table() {
     val pilotName = varchar("pilot_name", 100) // Keep for backward compatibility and free text entry
     val pilotId = integer("pilot_id").references(Pilots.id).nullable() // Reference to registered pilot
     val issuesAndResponses = varchar("issues_and_responses", 1000).nullable()
+    // 様式1の不具合記事欄の内訳
+    val issueOccurredDate = varchar("issue_occurred_date", 20).nullable()
+    val issueResolvedDate = varchar("issue_resolved_date", 20).nullable()
+    val issueConfirmer = varchar("issue_confirmer", 100).nullable()
     val userId = integer("user_id").references(Users.id)
     
     // New fields for enhanced flight logging
