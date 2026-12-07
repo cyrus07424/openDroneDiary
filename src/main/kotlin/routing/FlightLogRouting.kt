@@ -958,6 +958,8 @@ fun Route.configureFlightLogRouting(
                     // Add FullCalendar CSS and JS
                     link(rel = "stylesheet", href = "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css")
                     script(src = "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js") {}
+                    // locale: 'ja' を有効にするにはロケールデータの読み込みが必要（未読込だとボタンが英語のままになる）
+                    script(src = "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/locales/ja.global.min.js") {}
                 }
                 body(classes = "d-flex flex-column min-vh-100") {
                     addGTMBodyScript()
