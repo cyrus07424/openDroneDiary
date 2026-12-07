@@ -10,7 +10,10 @@ object MaintenanceInspectionCsvExporter {
         "実施者",
         "登録記号",
         "実施時点の総飛行時間",
-        "点検・修理・改造・整備の内容・理由"
+        "点検・修理・改造・整備の内容",
+        "実施の理由",
+        "交換部品名",
+        "その他特記事項"
     )
 
     fun export(records: List<MaintenanceInspectionRecord>, aircraftById: Map<Int, Aircraft>): String {
@@ -22,7 +25,11 @@ object MaintenanceInspectionCsvExporter {
                 record.inspectorName,
                 aircraft?.registrationSymbol,
                 record.totalFlightTime,
-                record.contentAndReason
+                // 内訳が未保存の旧記録は一体化した文字列を内容として出す
+                record.content ?: record.contentAndReason,
+                record.reason,
+                record.replacedParts,
+                record.notes
             ).joinToString(",") { FlightLogCsvExporter.csvCell(it) }
         }
         val headerLine = headers.joinToString(",") { FlightLogCsvExporter.csvCell(it) }

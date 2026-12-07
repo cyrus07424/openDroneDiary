@@ -18,6 +18,10 @@ class MaintenanceInspectionRecordRepository {
                     location = it[MaintenanceInspectionRecords.location],
                     inspectorName = it[MaintenanceInspectionRecords.inspectorName],
                     contentAndReason = it[MaintenanceInspectionRecords.contentAndReason],
+                    content = it[MaintenanceInspectionRecords.content],
+                    reason = it[MaintenanceInspectionRecords.reason],
+                    replacedParts = it[MaintenanceInspectionRecords.replacedParts],
+                    notes = it[MaintenanceInspectionRecords.notes],
                     userId = it[MaintenanceInspectionRecords.userId],
                     aircraftId = it[MaintenanceInspectionRecords.aircraftId],
                     totalFlightTime = it[MaintenanceInspectionRecords.totalFlightTime],
@@ -44,6 +48,10 @@ class MaintenanceInspectionRecordRepository {
                     location = it[MaintenanceInspectionRecords.location],
                     inspectorName = it[MaintenanceInspectionRecords.inspectorName],
                     contentAndReason = it[MaintenanceInspectionRecords.contentAndReason],
+                    content = it[MaintenanceInspectionRecords.content],
+                    reason = it[MaintenanceInspectionRecords.reason],
+                    replacedParts = it[MaintenanceInspectionRecords.replacedParts],
+                    notes = it[MaintenanceInspectionRecords.notes],
                     userId = it[MaintenanceInspectionRecords.userId],
                     aircraftId = it[MaintenanceInspectionRecords.aircraftId],
                     totalFlightTime = it[MaintenanceInspectionRecords.totalFlightTime],
@@ -61,6 +69,10 @@ class MaintenanceInspectionRecordRepository {
             it[location] = maintenanceInspectionRecord.location
             it[inspectorName] = maintenanceInspectionRecord.inspectorName
             it[contentAndReason] = maintenanceInspectionRecord.contentAndReason
+            it[content] = maintenanceInspectionRecord.content
+            it[reason] = maintenanceInspectionRecord.reason
+            it[replacedParts] = maintenanceInspectionRecord.replacedParts
+            it[notes] = maintenanceInspectionRecord.notes
             it[userId] = maintenanceInspectionRecord.userId
             it[aircraftId] = maintenanceInspectionRecord.aircraftId
             it[totalFlightTime] = maintenanceInspectionRecord.totalFlightTime
@@ -78,6 +90,10 @@ class MaintenanceInspectionRecordRepository {
             it[location] = maintenanceInspectionRecord.location
             it[inspectorName] = maintenanceInspectionRecord.inspectorName
             it[contentAndReason] = maintenanceInspectionRecord.contentAndReason
+            it[content] = maintenanceInspectionRecord.content
+            it[reason] = maintenanceInspectionRecord.reason
+            it[replacedParts] = maintenanceInspectionRecord.replacedParts
+            it[notes] = maintenanceInspectionRecord.notes
             it[aircraftId] = maintenanceInspectionRecord.aircraftId
             it[totalFlightTime] = maintenanceInspectionRecord.totalFlightTime
             it[updatedAt] = LocalDateTime.now()

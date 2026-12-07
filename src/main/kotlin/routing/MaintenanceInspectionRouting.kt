@@ -127,13 +127,37 @@ fun Route.configureMaintenanceInspectionRouting(
                                                     inspectorNameInput(pilots, null, "maintenance-inspector-pilots")
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由"; requiredBadge() }
-                                                    textArea(classes = "form-control") { 
-                                                        name = "contentAndReason"
-                                                        placeholder = "内容・理由を入力してください"
+                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容"; requiredBadge() }
+                                                    textArea(classes = "form-control") {
+                                                        name = "content"
+                                                        placeholder = "内容を入力してください"
                                                         attributes["rows"] = "3"
                                                         required = true
                                                     }
+                                                }
+                                            }
+                                            div(classes = "row") {
+                                                div(classes = "col-md-6 mb-3") {
+                                                    label(classes = "form-label") { +"実施の理由" }
+                                                    textArea(classes = "form-control") {
+                                                        name = "reason"
+                                                        placeholder = "理由を入力してください"
+                                                        attributes["rows"] = "2"
+                                                    }
+                                                }
+                                                div(classes = "col-md-6 mb-3") {
+                                                    label(classes = "form-label") { +"交換部品名（部品を交換した場合）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "replacedParts"
+                                                        placeholder = "例: プロペラ、モーター"
+                                                    }
+                                                }
+                                            }
+                                            div(classes = "mb-3") {
+                                                label(classes = "form-label") { +"その他特記事項" }
+                                                textArea(classes = "form-control") {
+                                                    name = "notes"
+                                                    attributes["rows"] = "2"
                                                 }
                                             }
                                             aircraftSelectField(aircraft, null)
@@ -210,13 +234,39 @@ fun Route.configureMaintenanceInspectionRouting(
                                                     inspectorNameInput(pilots, record.inspectorName, "maintenance-inspector-pilots-edit")
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容・理由"; requiredBadge() }
-                                                    textArea(classes = "form-control") { 
-                                                        name = "contentAndReason"
+                                                    label(classes = "form-label") { +"点検・修理・改造・整備の内容"; requiredBadge() }
+                                                    textArea(classes = "form-control") {
+                                                        name = "content"
                                                         attributes["rows"] = "3"
                                                         required = true
-                                                        +record.contentAndReason
+                                                        +(record.content ?: record.contentAndReason)
                                                     }
+                                                }
+                                            }
+                                            div(classes = "row") {
+                                                div(classes = "col-md-6 mb-3") {
+                                                    label(classes = "form-label") { +"実施の理由" }
+                                                    textArea(classes = "form-control") {
+                                                        name = "reason"
+                                                        attributes["rows"] = "2"
+                                                        +(record.reason ?: "")
+                                                    }
+                                                }
+                                                div(classes = "col-md-6 mb-3") {
+                                                    label(classes = "form-label") { +"交換部品名（部品を交換した場合）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "replacedParts"
+                                                        value = record.replacedParts ?: ""
+                                                        placeholder = "例: プロペラ、モーター"
+                                                    }
+                                                }
+                                            }
+                                            div(classes = "mb-3") {
+                                                label(classes = "form-label") { +"その他特記事項" }
+                                                textArea(classes = "form-control") {
+                                                    name = "notes"
+                                                    attributes["rows"] = "2"
+                                                    +(record.notes ?: "")
                                                 }
                                             }
                                             aircraftSelectField(aircraft, record.aircraftId)
@@ -264,8 +314,8 @@ fun Route.configureMaintenanceInspectionRouting(
                     val inspectionDate = params["inspectionDate"] ?: ""
                     val location = params["location"] ?: ""
                     val inspectorName = params["inspectorName"] ?: ""
-                    val contentAndReason = params["contentAndReason"] ?: ""
-                    if (id != null && inspectionDate.isNotBlank() && location.isNotBlank() && 
+                    val contentAndReason = params["content"].blankToNull() ?: (params["contentAndReason"] ?: "")
+                    if (id != null && inspectionDate.isNotBlank() && location.isNotBlank() &&
                         inspectorName.isNotBlank() && contentAndReason.isNotBlank()) {
                         val updated = maintenanceInspectionRecordService.update(id, params.toMaintenanceRecord(id, session.userId, aircraftService, flightLogService), session.userId)
                         if (updated) {
@@ -444,14 +494,26 @@ private fun io.ktor.http.Parameters.toMaintenanceRecord(
             totalFlightTime = utils.FlightTimeCalculator.formatMinutes(minutes)
         }
     }
+    // 様式3の内訳（内容・理由）を分けて受け取り、一体化した表示用文字列もあわせて組み立てる。
+    // 旧フォーム/API互換のため contentAndReason 単独の送信も内容として扱う。
+    val content = this["content"].blankToNull() ?: this["contentAndReason"].blankToNull()
+    val reason = this["reason"].blankToNull()
+    val composedContentAndReason = when {
+        content != null && reason != null -> "$content（理由：$reason）"
+        else -> content ?: ""
+    }
     return com.opendronediary.model.MaintenanceInspectionRecord(
         id = id,
         inspectionDate = this["inspectionDate"] ?: "",
         location = this["location"] ?: "",
         inspectorName = this["inspectorName"] ?: "",
-        contentAndReason = this["contentAndReason"] ?: "",
+        contentAndReason = composedContentAndReason,
         userId = userId,
         aircraftId = aircraftId,
-        totalFlightTime = totalFlightTime
+        totalFlightTime = totalFlightTime,
+        content = content,
+        reason = reason,
+        replacedParts = this["replacedParts"].blankToNull(),
+        notes = this["notes"].blankToNull()
     )
 }
