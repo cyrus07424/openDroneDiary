@@ -1423,10 +1423,8 @@ fun Route.configureFlightLogRouting(
                                             }
                                         }
                                     } else {
-                                        // No coordinate data available, show default view
-                                        L.marker([defaultLat, defaultLng]).addTo(map)
-                                            .bindPopup('座標データが登録された飛行記録がありません<br>地図上で座標入力を行った飛行記録を作成してください')
-                                            .openPopup();
+                                        // 座標データがない場合の案内はサーバー側のアラートで表示済みのため、
+                                        // 地図上へのポップアップは出さず既定の表示範囲のみ示す
                                     }
                                 });
                             """.trimIndent()
