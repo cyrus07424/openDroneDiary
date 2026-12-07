@@ -114,11 +114,11 @@ fun Route.configureMaintenanceInspectionRouting(
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"場所"; requiredBadge() }
-                                                    textInput(classes = "form-control") { 
-                                                        name = "location"
-                                                        placeholder = "点検場所を入力してください"
-                                                        required = true
-                                                    }
+                                                    inspectionLocationInput(
+                                                        locationSuggestions(maintenanceInspectionRecords.map { it.location }),
+                                                        null,
+                                                        "maintenance-location-history"
+                                                    )
                                                 }
                                             }
                                             div(classes = "row") {
@@ -167,6 +167,9 @@ fun Route.configureMaintenanceInspectionRouting(
             val record = id?.let { maintenanceInspectionRecordService.getByIdAndUserId(it, session.userId) }
             val aircraft = aircraftService.getAllByUserId(session.userId)
             val pilots = pilotService.getAllByUserId(session.userId)
+            val locationHistory = locationSuggestions(
+                maintenanceInspectionRecordService.getDistinctLocationsByUserId(session.userId)
+            )
             if (record == null) {
                 call.respond(HttpStatusCode.NotFound)
                 return@get
@@ -198,11 +201,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
                                                     label(classes = "form-label") { +"場所"; requiredBadge() }
-                                                    textInput(classes = "form-control") { 
-                                                        name = "location"
-                                                        value = record.location
-                                                        required = true
-                                                    }
+                                                    inspectionLocationInput(locationHistory, record.location, "maintenance-location-history-edit")
                                                 }
                                             }
                                             div(classes = "row") {

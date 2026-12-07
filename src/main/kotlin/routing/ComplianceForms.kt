@@ -65,6 +65,40 @@ fun FlowContent.inspectorNameInput(pilots: List<Pilot>, currentValue: String?, l
     }
 }
 
+/** 過去の記録から場所の候補を作る。前後の空白を取り除き、重複を除いて並べ替える。 */
+fun locationSuggestions(locations: Collection<String>): List<String> =
+    locations.map { it.trim() }.filter { it.isNotEmpty() }.distinct().sorted()
+
+/**
+ * 点検系フォームの「場所」入力欄。
+ * 過去に記録した場所があれば datalist で候補提示し、再入力の手間を減らす（候補は提示のみで、入力値そのものは制限しない）。
+ * 保存形式は従来どおり場所の文字列で、新しい場所も自由入力できる。
+ */
+fun FlowContent.inspectionLocationInput(locations: List<String>, currentValue: String?, listId: String) {
+    textInput(classes = "form-control") {
+        name = "location"
+        placeholder = "点検場所を入力してください"
+        required = true
+        if (currentValue != null) {
+            value = currentValue
+        }
+        if (locations.isNotEmpty()) {
+            attributes["list"] = listId
+        }
+    }
+    if (locations.isNotEmpty()) {
+        dataList {
+            id = listId
+            locations.forEach { location ->
+                option {
+                    value = location
+                }
+            }
+        }
+        small(classes = "form-text text-muted") { +"過去に記録した場所から選べます。新しい場所はそのまま入力してください。" }
+    }
+}
+
 fun FlightLog.bindFlightCompliance(params: Parameters, pilotService: PilotService, userId: Int): FlightLog {
     val fromForm = params["skillCertificateNumber"].blankToNull()
     val resolvedSkill = fromForm ?: pilotId?.let { pilotService.getByIdAndUserId(it, userId)?.skillCertificateNumber }
