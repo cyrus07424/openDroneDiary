@@ -22,6 +22,7 @@ import kotlinx.html.p
 import kotlinx.html.radioInput
 import kotlinx.html.select
 import kotlinx.html.small
+import kotlinx.html.span
 import kotlinx.html.table
 import kotlinx.html.tbody
 import kotlinx.html.td
@@ -158,6 +159,10 @@ fun FlowContent.aircraftSelectField(aircraft: List<Aircraft>, selectedId: Int?) 
         p(classes = "form-text mb-0") {
             +"飛行日誌は機体ごとに残します。"
             a(href = "/aircraft/ui", classes = "ms-1") { +"機体台帳" }
+            br()
+            span(classes = "text-warning") {
+                +"「選択しない」のまま保存すると、様式1の機体別記載・総飛行時間の集計・機体別出力の対象外になります。"
+            }
         }
     }
 }
