@@ -24,6 +24,9 @@ class FlightLogRepository {
             pilotName = row[FlightLogs.pilotName],
             pilotId = row[FlightLogs.pilotId],
             issuesAndResponses = row[FlightLogs.issuesAndResponses],
+            issueOccurredDate = row[FlightLogs.issueOccurredDate],
+            issueResolvedDate = row[FlightLogs.issueResolvedDate],
+            issueConfirmer = row[FlightLogs.issueConfirmer],
             userId = row[FlightLogs.userId],
             takeoffLocation = row[FlightLogs.takeoffLocation],
             landingLocation = row[FlightLogs.landingLocation],
@@ -66,6 +69,9 @@ class FlightLogRepository {
             it[pilotName] = flightLog.pilotName
             it[pilotId] = flightLog.pilotId
             it[issuesAndResponses] = flightLog.issuesAndResponses
+            it[issueOccurredDate] = flightLog.issueOccurredDate
+            it[issueResolvedDate] = flightLog.issueResolvedDate
+            it[issueConfirmer] = flightLog.issueConfirmer
             it[userId] = flightLog.userId
             it[takeoffLocation] = flightLog.takeoffLocation
             it[landingLocation] = flightLog.landingLocation
@@ -104,6 +110,9 @@ class FlightLogRepository {
             it[pilotName] = flightLog.pilotName
             it[pilotId] = flightLog.pilotId
             it[issuesAndResponses] = flightLog.issuesAndResponses
+            it[issueOccurredDate] = flightLog.issueOccurredDate
+            it[issueResolvedDate] = flightLog.issueResolvedDate
+            it[issueConfirmer] = flightLog.issueConfirmer
             it[takeoffLocation] = flightLog.takeoffLocation
             it[landingLocation] = flightLog.landingLocation
             it[takeoffTime] = flightLog.takeoffTime

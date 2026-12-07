@@ -140,7 +140,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                ).bindFlightCompliance(params, pilotService, session.userId))
+                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params))
                 
                 // Send Slack notification for flight log creation
                 try {
@@ -679,10 +679,33 @@ fun Route.configureFlightLogRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"不具合やその対応（任意）" }
-                                                    textInput(classes = "form-control") { 
+                                                    label(classes = "form-label") { +"不具合事項・処置内容（任意）" }
+                                                    textInput(classes = "form-control") {
                                                         name = "issuesAndResponses"
                                                         placeholder = "不具合があれば記載してください"
+                                                    }
+                                                }
+                                            }
+                                            div(classes = "row") {
+                                                div(classes = "col-md-4 mb-3") {
+                                                    label(classes = "form-label") { +"不具合の発生年月日（任意）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "issueOccurredDate"
+                                                        type = InputType.date
+                                                    }
+                                                }
+                                                div(classes = "col-md-4 mb-3") {
+                                                    label(classes = "form-label") { +"処置年月日（任意）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "issueResolvedDate"
+                                                        type = InputType.date
+                                                    }
+                                                }
+                                                div(classes = "col-md-4 mb-3") {
+                                                    label(classes = "form-label") { +"確認者（任意）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "issueConfirmer"
+                                                        placeholder = "確認者の氏名"
                                                     }
                                                 }
                                             }
@@ -1265,11 +1288,25 @@ fun Route.configureFlightLogRouting(
                                                                     }
                                                                 }
                                                                 
-                                                                if (!flightLog.issuesAndResponses.isNullOrEmpty()) {
+                                                                if (!flightLog.issuesAndResponses.isNullOrEmpty() ||
+                                                                    !flightLog.issueOccurredDate.isNullOrEmpty() ||
+                                                                    !flightLog.issueResolvedDate.isNullOrEmpty() ||
+                                                                    !flightLog.issueConfirmer.isNullOrEmpty()) {
                                                                     div(classes = "alert alert-warning mt-3 mb-0") {
                                                                         strong { +"⚠️ 不具合・対応: " }
-                                                                        br()
-                                                                        +flightLog.issuesAndResponses
+                                                                        if (!flightLog.issuesAndResponses.isNullOrEmpty()) {
+                                                                            br()
+                                                                            +flightLog.issuesAndResponses
+                                                                        }
+                                                                        val issueDetails = listOfNotNull(
+                                                                            flightLog.issueOccurredDate?.let { "発生: $it" },
+                                                                            flightLog.issueResolvedDate?.let { "処置: $it" },
+                                                                            flightLog.issueConfirmer?.let { "確認者: $it" }
+                                                                        )
+                                                                        if (issueDetails.isNotEmpty()) {
+                                                                            br()
+                                                                            +issueDetails.joinToString(" / ")
+                                                                        }
                                                                     }
                                                                 }
                                                             }
@@ -1754,11 +1791,37 @@ fun Route.configureFlightLogRouting(
                                                     }
                                                 }
                                                 div(classes = "col-md-6 mb-3") {
-                                                    label(classes = "form-label") { +"不具合やその対応（任意）" }
-                                                    textInput(classes = "form-control") { 
+                                                    label(classes = "form-label") { +"不具合事項・処置内容（任意）" }
+                                                    textInput(classes = "form-control") {
                                                         name = "issuesAndResponses"
                                                         value = flightLog.issuesAndResponses ?: ""
                                                         placeholder = "不具合があれば記載してください"
+                                                    }
+                                                }
+                                            }
+                                            div(classes = "row") {
+                                                div(classes = "col-md-4 mb-3") {
+                                                    label(classes = "form-label") { +"不具合の発生年月日（任意）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "issueOccurredDate"
+                                                        type = InputType.date
+                                                        value = flightLog.issueOccurredDate ?: ""
+                                                    }
+                                                }
+                                                div(classes = "col-md-4 mb-3") {
+                                                    label(classes = "form-label") { +"処置年月日（任意）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "issueResolvedDate"
+                                                        type = InputType.date
+                                                        value = flightLog.issueResolvedDate ?: ""
+                                                    }
+                                                }
+                                                div(classes = "col-md-4 mb-3") {
+                                                    label(classes = "form-label") { +"確認者（任意）" }
+                                                    textInput(classes = "form-control") {
+                                                        name = "issueConfirmer"
+                                                        value = flightLog.issueConfirmer ?: ""
+                                                        placeholder = "確認者の氏名"
                                                     }
                                                 }
                                             }
@@ -2037,7 +2100,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                        ).bindFlightCompliance(params, pilotService, session.userId), session.userId)
+                        ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params), session.userId)
                         if (updated) {
                             call.respondRedirect("/flightlogs/ui?success=saved")
                         } else {
@@ -2136,7 +2199,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                ).bindFlightCompliance(params, pilotService, session.userId))
+                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params))
                 call.respondRedirect("/flightlogs/ui?success=saved")
             } else {
                 val flightLog = call.receive<FlightLog>()
