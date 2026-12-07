@@ -42,7 +42,7 @@ class PilotCsvExporterTest {
 
         assertEquals(
             "\uFEFFパイロット氏名,技能証明番号,登録日時\n" +
-                "\"山田,太郎\",CERT-1,2026-01-02 03:04:05\n" +
+                "\"山田,太郎\",CERT-1,2026-01-02 12:04:05\n" +
                 "second,,\n",
             PilotCsvExporter.export(pilots)
         )

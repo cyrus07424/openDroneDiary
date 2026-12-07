@@ -14,7 +14,7 @@ object PilotCsvExporter {
             listOf(
                 pilot.name,
                 pilot.skillCertificateNumber ?: "",
-                pilot.createdAt?.toString()?.substring(0, 19)?.replace("T", " ") ?: ""
+                DateTimeDisplay.formatUtcToJst(pilot.createdAt)
             ).joinToString(",") { FlightLogCsvExporter.csvCell(it) }
         }
         val headerLine = headers.joinToString(",") { FlightLogCsvExporter.csvCell(it) }
