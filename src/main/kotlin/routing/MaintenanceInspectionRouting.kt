@@ -168,7 +168,7 @@ fun Route.configureMaintenanceInspectionRouting(
             val aircraft = aircraftService.getAllByUserId(session.userId)
             val pilots = pilotService.getAllByUserId(session.userId)
             val locationHistory = locationSuggestions(
-                maintenanceInspectionRecordService.getAllByUserId(session.userId).map { it.location }
+                maintenanceInspectionRecordService.getDistinctLocationsByUserId(session.userId)
             )
             if (record == null) {
                 call.respond(HttpStatusCode.NotFound)

@@ -35,6 +35,14 @@ class DailyInspectionRecordRepository {
             }
     }
 
+    /** 場所の候補提示用に、場所の値だけを重複なしで取得する（全カラムは読み込まない）。 */
+    fun getDistinctLocationsByUserId(userId: Int): List<String> = transaction {
+        DailyInspectionRecords.slice(DailyInspectionRecords.location)
+            .select { DailyInspectionRecords.userId eq userId }
+            .withDistinct()
+            .map { it[DailyInspectionRecords.location] }
+    }
+
     fun getByIdAndUserId(id: Int, userId: Int): DailyInspectionRecord? = transaction {
         DailyInspectionRecords.select { (DailyInspectionRecords.id eq id) and (DailyInspectionRecords.userId eq userId) }
             .map { 

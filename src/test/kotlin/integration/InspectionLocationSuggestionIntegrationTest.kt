@@ -110,7 +110,12 @@ class InspectionLocationSuggestionIntegrationTest {
                 body.contains("""<option value="$location">"""),
                 "$path に過去の場所が datalist の候補として含まれること"
             )
-            assertTrue(body.contains("""value="$location""""), "$path で既存の場所が保持されること")
+            // datalist の option ではなく、name="location" の input 要素自体に既存値が入っていることを確認する
+            val locationInput = Regex("""<input[^>]*name="location"[^>]*>""").find(body)?.value
+            assertTrue(
+                locationInput != null && locationInput.contains("""value="$location""""),
+                "$path で既存の場所が場所欄に保持されること"
+            )
         }
     }
 }

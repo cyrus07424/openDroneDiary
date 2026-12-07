@@ -71,7 +71,7 @@ fun locationSuggestions(locations: Collection<String>): List<String> =
 
 /**
  * 点検系フォームの「場所」入力欄。
- * 過去に記録した場所があれば datalist で候補提示し、同じ場所の再入力と表記ゆれを防ぐ。
+ * 過去に記録した場所があれば datalist で候補提示し、再入力の手間を減らす（候補は提示のみで、入力値そのものは制限しない）。
  * 保存形式は従来どおり場所の文字列で、新しい場所も自由入力できる。
  */
 fun FlowContent.inspectionLocationInput(locations: List<String>, currentValue: String?, listId: String) {

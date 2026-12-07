@@ -172,7 +172,7 @@ fun Route.configureDailyInspectionRouting(
             val aircraft = aircraftService.getAllByUserId(session.userId)
             val pilots = pilotService.getAllByUserId(session.userId)
             val locationHistory = locationSuggestions(
-                dailyInspectionRecordService.getAllByUserId(session.userId).map { it.location }
+                dailyInspectionRecordService.getDistinctLocationsByUserId(session.userId)
             )
             if (record == null) {
                 call.respond(HttpStatusCode.NotFound)
