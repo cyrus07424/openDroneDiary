@@ -45,6 +45,12 @@ object FlightHours {
         return initialMinutes.coerceAtLeast(0) + prior + thisMinutes.coerceAtLeast(0)
     }
 
+    /** 点検時期を過ぎている／まもなく点検時期の機体だけを、残り時間が短い順に抽出する（ダッシュボードのリマインダー用） */
+    fun attentionStatuses(statuses: List<AircraftMaintenanceStatus>): List<AircraftMaintenanceStatus> {
+        return statuses.filter { it.level == "overdue" || it.level == "due_soon" }
+            .sortedBy { it.remainingMinutes }
+    }
+
     fun minutesSince(logs: List<FlightLog>, lastMaintenanceDate: String?): Int {
         val relevant = if (lastMaintenanceDate.isNullOrBlank()) {
             logs
