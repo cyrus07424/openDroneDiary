@@ -34,6 +34,9 @@ fun Route.configureMaintenanceInspectionRouting(
             val maintenanceInspectionRecords = maintenanceInspectionRecordService.getAllByUserId(session.userId)
             val aircraft = aircraftService.getAllByUserId(session.userId)
             val pilots = pilotService.getAllByUserId(session.userId)
+            // ダッシュボード等から機体を指定して遷移した場合は、作成フォームでその機体を初期選択する（自分の機体のみ）
+            val preselectedAircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull()
+                ?.takeIf { id -> aircraft.any { it.id == id } }
             val aircraftById = aircraft.associateBy { it.id }
             call.respondHtml {
                 head { bootstrapHead("点検整備記録一覧") }
@@ -160,7 +163,7 @@ fun Route.configureMaintenanceInspectionRouting(
                                                     attributes["rows"] = "2"
                                                 }
                                             }
-                                            aircraftSelectField(aircraft, null)
+                                            aircraftSelectField(aircraft, preselectedAircraftId)
                                             div(classes = "mb-3") {
                                                 label(classes = "form-label") { +"実施時点の製造後総飛行時間" }
                                                 textInput(classes = "form-control") {

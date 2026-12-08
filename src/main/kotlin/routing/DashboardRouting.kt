@@ -53,8 +53,7 @@ fun Route.configureDashboardRouting(
         val maintenance = maintenanceInspectionRecordService.getAllByUserId(session.userId)
         val inspections = dailyInspectionRecordService.getAllByUserId(session.userId)
         val statuses = FlightHours.statuses(aircraft, logs, maintenance)
-        val attentionStatuses = statuses.filter { it.level == "overdue" || it.level == "due_soon" }
-            .sortedBy { it.remainingMinutes }
+        val attentionStatuses = FlightHours.attentionStatuses(statuses)
         val monthPrefix = LocalDate.now().toString().substring(0, 7)
         val monthLogs = logs.filter { it.flightDate.startsWith(monthPrefix) }
         val monthMinutes = monthLogs.sumOf { FlightHours.flightMinutes(it) }
@@ -162,7 +161,7 @@ fun Route.configureDashboardRouting(
                                                     }
                                                     td {
                                                         if (status.level == "overdue" || status.level == "due_soon") {
-                                                            a(href = "/maintenanceinspections/ui", classes = "btn btn-sm btn-outline-danger me-2") {
+                                                            a(href = "/maintenanceinspections/ui?aircraftId=${status.aircraft.id}", classes = "btn btn-sm btn-outline-danger me-2") {
                                                                 +"点検整備を記録"
                                                             }
                                                         }
