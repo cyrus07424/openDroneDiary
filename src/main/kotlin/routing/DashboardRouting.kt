@@ -22,6 +22,7 @@ import kotlinx.html.h5
 import kotlinx.html.p
 import kotlinx.html.small
 import kotlinx.html.span
+import kotlinx.html.strong
 import kotlinx.html.table
 import kotlinx.html.tbody
 import kotlinx.html.td
@@ -52,6 +53,8 @@ fun Route.configureDashboardRouting(
         val maintenance = maintenanceInspectionRecordService.getAllByUserId(session.userId)
         val inspections = dailyInspectionRecordService.getAllByUserId(session.userId)
         val statuses = FlightHours.statuses(aircraft, logs, maintenance)
+        val attentionStatuses = statuses.filter { it.level == "overdue" || it.level == "due_soon" }
+            .sortedBy { it.remainingMinutes }
         val monthPrefix = LocalDate.now().toString().substring(0, 7)
         val monthLogs = logs.filter { it.flightDate.startsWith(monthPrefix) }
         val monthMinutes = monthLogs.sumOf { FlightHours.flightMinutes(it) }
@@ -76,6 +79,22 @@ fun Route.configureDashboardRouting(
                     }
                     div(classes = "alert alert-success border-0 mb-4") {
                         +"特定飛行では、飛行記録・日常点検記録・点検整備記録を機体ごとに記載し、飛行時に携行します（航空法第132条の89）。電子データでもかまいません。"
+                    }
+                    if (attentionStatuses.isNotEmpty()) {
+                        val hasOverdue = attentionStatuses.any { it.level == "overdue" }
+                        div(classes = if (hasOverdue) "alert alert-danger mb-4" else "alert alert-warning mb-4") {
+                            div(classes = "d-flex flex-wrap justify-content-between align-items-center gap-2") {
+                                div {
+                                    strong { +(if (hasOverdue) "点検時期を過ぎている機体があります" else "まもなく点検時期の機体があります") }
+                                    br()
+                                    +attentionStatuses.joinToString("、") { status ->
+                                        val label = if (status.level == "overdue") "点検時期を過ぎています" else "まもなく点検時期"
+                                        "${status.aircraft.registrationSymbol}（$label）"
+                                    }
+                                }
+                                a(href = "/maintenanceinspections/ui", classes = "btn btn-sm btn-dark") { +"点検整備を記録する" }
+                            }
+                        }
                     }
                     div(classes = "card mb-4") {
                         div(classes = "card-body") {
@@ -142,6 +161,11 @@ fun Route.configureDashboardRouting(
                                                         }
                                                     }
                                                     td {
+                                                        if (status.level == "overdue" || status.level == "due_soon") {
+                                                            a(href = "/maintenanceinspections/ui", classes = "btn btn-sm btn-outline-danger me-2") {
+                                                                +"点検整備を記録"
+                                                            }
+                                                        }
                                                         a(href = "/aircraft/ui/${status.aircraft.id}/carry", classes = "btn btn-sm btn-outline-primary") {
                                                             +"携行用"
                                                         }
