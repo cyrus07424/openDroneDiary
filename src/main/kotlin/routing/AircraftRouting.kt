@@ -282,6 +282,7 @@ fun Route.configureAircraftRouting(
                                         +"飛行時間 ${log.totalFlightTime ?: log.flightDuration ?: "—"} / 製造後 ${log.cumulativeFlightMinutes?.let { FlightTimeCalculator.formatMinutes(it) } ?: "—"}"
                                     }
                                     p(classes = "mb-1") { +"空域・方法: ${SpecificFlightCatalog.format(log.specificFlight).ifBlank { "—" }}" }
+                                    p(classes = "mb-1") { +"小型無人機等飛行禁止法の確認: ${utils.ProhibitedAreaActCatalog.format(log.prohibitedAreaActChecks).ifBlank { "—" }}" }
                                     p(classes = "mb-0") {
                                         +"安全に影響のあった事項: ${log.safetyMatters ?: "—"} / 不具合: ${log.issuesAndResponses ?: "—"}"
                                     }

@@ -2013,6 +2013,8 @@ fun Route.configureFlightLogRouting(
                 source.copy(
                     id = 0,
                     flightDate = java.time.LocalDate.now().toString(),
+                    // 飛行前確認は飛行ごとの確認なので、複製では引き継がない
+                    prohibitedAreaActChecks = null,
                     cumulativeFlightMinutes = null,
                     createdAt = null,
                     updatedAt = null
