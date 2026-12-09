@@ -281,9 +281,15 @@ fun FlowContent.prohibitedAreaActFields(log: FlightLog?) {
                 +"航空法とは別の法律（小型無人機等飛行禁止法）の確認項目です。対象施設の周辺で飛行させる前に確認してください。この確認は法令への適合を保証するものではありません。"
                 br()
                 +"対象施設周辺地域の範囲は、国土地理院の"
-                a(href = "https://maps.gsi.go.jp/", target = "_blank", rel = "noopener") { +"地理院地図" }
+                a(href = "https://maps.gsi.go.jp/", target = "_blank") {
+                    attributes["rel"] = "noopener"
+                    +"地理院地図"
+                }
                 +"で確認できます（制度の案内は"
-                a(href = "https://www.npa.go.jp/bureau/security/kogatamujinki/index.html", target = "_blank", rel = "noopener") { +"警察庁のページ" }
+                a(href = "https://www.npa.go.jp/bureau/security/kogatamujinki/index.html", target = "_blank") {
+                    attributes["rel"] = "noopener"
+                    +"警察庁のページ"
+                }
                 +"をご覧ください）。"
             }
             ProhibitedAreaActCatalog.all.forEach { item ->
