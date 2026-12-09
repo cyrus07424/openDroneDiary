@@ -70,6 +70,7 @@ object FlightLogs : Table() {
     val flightPurpose = varchar("flight_purpose", 500).nullable()
     val flightRoute = varchar("flight_route", 1000).nullable()
     val specificFlight = varchar("specific_flight", 500).nullable()
+    val prohibitedAreaActChecks = varchar("prohibited_area_act_checks", 500).nullable()
     val safetyMatters = varchar("safety_matters", 1000).nullable()
     val skillCertificateNumber = varchar("skill_certificate_number", 50).nullable()
     val permissionNumber = varchar("permission_number", 100).nullable()

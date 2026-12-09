@@ -32,6 +32,7 @@ import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
 import utils.DailyInspectionChecklist
+import utils.ProhibitedAreaActCatalog
 import utils.SpecificFlightCatalog
 
 fun String?.blankToNull(): String? = this?.trim()?.ifEmpty { null }
@@ -108,6 +109,7 @@ fun FlightLog.bindFlightCompliance(params: Parameters, pilotService: PilotServic
         flightPurpose = params["flightPurpose"].blankToNull(),
         flightRoute = params["flightRoute"].blankToNull(),
         specificFlight = SpecificFlightCatalog.store(params.getAll("specificFlight") ?: emptyList()),
+        prohibitedAreaActChecks = ProhibitedAreaActCatalog.store(params.getAll("prohibitedAreaActChecks") ?: emptyList()),
         safetyMatters = params["safetyMatters"].blankToNull(),
         skillCertificateNumber = resolvedSkill.blankToNull(),
         permissionNumber = params["permissionNumber"].blankToNull()
@@ -258,6 +260,52 @@ fun FlowContent.flightComplianceFields(aircraft: List<Aircraft>, log: FlightLog?
             }
             p(classes = "form-text mb-0") {
                 +"製造後の総飛行時間は、機体を選ぶと保存時に自動計算されます。"
+            }
+        }
+    }
+}
+
+/**
+ * 小型無人機等飛行禁止法の飛行前確認カード。
+ * 航空法（様式1）のカードとは分け、飛行のたびに確認して記録するための項目。
+ * 確認を促すための表示で、法令への適合を判定・保証するものではない。
+ */
+fun FlowContent.prohibitedAreaActFields(log: FlightLog?) {
+    val selectedCodes = ProhibitedAreaActCatalog.parse(log?.prohibitedAreaActChecks)
+    div(classes = "card border-warning mb-4") {
+        div(classes = "card-header bg-warning text-dark") {
+            h5(classes = "mb-0") { +"小型無人機等飛行禁止法の確認（飛行前チェック）" }
+        }
+        div(classes = "card-body") {
+            p(classes = "text-muted small") {
+                +"航空法とは別の法律（小型無人機等飛行禁止法）の確認項目です。対象施設の周辺で飛行させる前に確認してください。この確認は法令への適合を保証するものではありません。"
+                br()
+                +"対象施設周辺地域の範囲は、国土地理院の"
+                a(href = "https://maps.gsi.go.jp/", target = "_blank") {
+                    attributes["rel"] = "noopener"
+                    +"地理院地図"
+                }
+                +"で確認できます（制度の案内は"
+                a(href = "https://www.npa.go.jp/bureau/security/kogatamujinki/index.html", target = "_blank") {
+                    attributes["rel"] = "noopener"
+                    +"警察庁のページ"
+                }
+                +"をご覧ください）。"
+            }
+            ProhibitedAreaActCatalog.all.forEach { item ->
+                div(classes = "form-check") {
+                    val boxId = "prohibited-act-${item.code}"
+                    checkBoxInput(classes = "form-check-input") {
+                        name = "prohibitedAreaActChecks"
+                        value = item.code
+                        id = boxId
+                        checked = item.code in selectedCodes
+                    }
+                    label(classes = "form-check-label") {
+                        htmlFor = boxId
+                        +item.label
+                    }
+                }
             }
         }
     }

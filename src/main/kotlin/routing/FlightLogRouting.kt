@@ -546,6 +546,7 @@ fun Route.configureFlightLogRouting(
                                                 }
                                             }
                                             flightComplianceFields(aircraft, null)
+                                            prohibitedAreaActFields(null)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
@@ -1626,6 +1627,7 @@ fun Route.configureFlightLogRouting(
                                                 }
                                             }
                                             flightComplianceFields(aircraft, flightLog)
+                                            prohibitedAreaActFields(flightLog)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
@@ -2011,6 +2013,8 @@ fun Route.configureFlightLogRouting(
                 source.copy(
                     id = 0,
                     flightDate = java.time.LocalDate.now().toString(),
+                    // 飛行前確認は飛行ごとの確認なので、複製では引き継がない
+                    prohibitedAreaActChecks = null,
                     cumulativeFlightMinutes = null,
                     createdAt = null,
                     updatedAt = null
