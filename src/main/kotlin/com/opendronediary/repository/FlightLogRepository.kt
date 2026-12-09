@@ -44,6 +44,7 @@ class FlightLogRepository {
             flightPurpose = row[FlightLogs.flightPurpose],
             flightRoute = row[FlightLogs.flightRoute],
             specificFlight = row[FlightLogs.specificFlight],
+            prohibitedAreaActChecks = row[FlightLogs.prohibitedAreaActChecks],
             safetyMatters = row[FlightLogs.safetyMatters],
             skillCertificateNumber = row[FlightLogs.skillCertificateNumber],
             permissionNumber = row[FlightLogs.permissionNumber],
@@ -89,6 +90,7 @@ class FlightLogRepository {
             it[flightPurpose] = flightLog.flightPurpose
             it[flightRoute] = flightLog.flightRoute
             it[specificFlight] = flightLog.specificFlight
+            it[prohibitedAreaActChecks] = flightLog.prohibitedAreaActChecks
             it[safetyMatters] = flightLog.safetyMatters
             it[skillCertificateNumber] = flightLog.skillCertificateNumber
             it[permissionNumber] = flightLog.permissionNumber
@@ -129,6 +131,7 @@ class FlightLogRepository {
             it[flightPurpose] = flightLog.flightPurpose
             it[flightRoute] = flightLog.flightRoute
             it[specificFlight] = flightLog.specificFlight
+            it[prohibitedAreaActChecks] = flightLog.prohibitedAreaActChecks
             it[safetyMatters] = flightLog.safetyMatters
             it[skillCertificateNumber] = flightLog.skillCertificateNumber
             it[permissionNumber] = flightLog.permissionNumber

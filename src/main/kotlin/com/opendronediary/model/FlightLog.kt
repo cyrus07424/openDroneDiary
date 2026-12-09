@@ -34,6 +34,7 @@ data class FlightLog(
     val flightPurpose: String? = null, // 飛行の目的
     val flightRoute: String? = null, // 飛行の経路
     val specificFlight: String? = null, // 飛行禁止空域・飛行の方法（コードのカンマ区切り）
+    val prohibitedAreaActChecks: String? = null, // 小型無人機等飛行禁止法の飛行前確認（コードのカンマ区切り）
     val safetyMatters: String? = null, // 飛行の安全に影響のあった事項
     val skillCertificateNumber: String? = null, // 記録時点の技能証明番号
     val permissionNumber: String? = null, // 飛行許可・承認番号（任意）

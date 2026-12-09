@@ -546,6 +546,7 @@ fun Route.configureFlightLogRouting(
                                                 }
                                             }
                                             flightComplianceFields(aircraft, null)
+                                            prohibitedAreaActFields(null)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
@@ -1626,6 +1627,7 @@ fun Route.configureFlightLogRouting(
                                                 }
                                             }
                                             flightComplianceFields(aircraft, flightLog)
+                                            prohibitedAreaActFields(flightLog)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
