@@ -116,6 +116,63 @@ fun FlightLog.bindFlightCompliance(params: Parameters, pilotService: PilotServic
     )
 }
 
+/** 飛行記録で選択できる天候の選択肢。 */
+object WeatherOptions {
+    val all: List<String> = listOf("晴れ", "曇り", "雨", "雪", "霧", "その他")
+
+    /** 選択肢にある値だけを保存対象にし、それ以外（未選択含む）は null にする。 */
+    fun normalize(value: String?): String? = value?.trim()?.takeIf { it in all }
+}
+
+/** 天候・風況（天候・風向・風速）をフォーム値から取り込む。いずれも任意項目。 */
+fun FlightLog.bindWeatherDetails(params: Parameters): FlightLog = copy(
+    weather = WeatherOptions.normalize(params["weather"]),
+    windDirection = params["windDirection"].blankToNull(),
+    windSpeed = params["windSpeed"].blankToNull()
+)
+
+/**
+ * 天候・風況の入力欄（作成・編集フォーム共通）。
+ * 天候は選択式、風向・風速は自由記入。いずれも任意で、未入力でも保存できる。
+ */
+fun FlowContent.weatherFields(log: FlightLog?) {
+    div(classes = "row") {
+        div(classes = "col-md-4 mb-3") {
+            label(classes = "form-label") { +"天候（任意）" }
+            select(classes = "form-select") {
+                name = "weather"
+                option {
+                    value = ""
+                    +"選択しない"
+                }
+                WeatherOptions.all.forEach { weatherOption ->
+                    option {
+                        value = weatherOption
+                        if (log?.weather == weatherOption) selected = true
+                        +weatherOption
+                    }
+                }
+            }
+        }
+        div(classes = "col-md-4 mb-3") {
+            label(classes = "form-label") { +"風向（任意）" }
+            textInput(classes = "form-control") {
+                name = "windDirection"
+                value = log?.windDirection ?: ""
+                placeholder = "例: 北東"
+            }
+        }
+        div(classes = "col-md-4 mb-3") {
+            label(classes = "form-label") { +"風速 m/s（任意）" }
+            textInput(classes = "form-control") {
+                name = "windSpeed"
+                value = log?.windSpeed ?: ""
+                placeholder = "例: 3.5"
+            }
+        }
+    }
+}
+
 /** 様式1の不具合記事欄（発生年月日・処置年月日・確認者氏名）をフォーム値から取り込む。 */
 fun FlightLog.bindIssueDetails(params: Parameters): FlightLog = copy(
     issueOccurredDate = params["issueOccurredDate"].blankToNull(),

@@ -127,6 +127,23 @@ class FlightDiaryComplianceTest {
         assertTrue(csv.contains("Maker"))
     }
 
+    @Test
+    fun csvIncludesWeatherColumnsAtEnd() {
+        val log = FlightLog(
+            id = 1,
+            flightDate = "2026-03-01",
+            pilotName = "山田",
+            userId = 1,
+            weather = "晴れ",
+            windDirection = "北東",
+            windSpeed = "3.5"
+        )
+        val csv = FlightLogCsvExporter.export(listOf(log), emptyMap())
+        val lines = csv.trim().lines()
+        assertTrue(lines[0].endsWith("天候,風向,風速"))
+        assertTrue(lines[1].endsWith("晴れ,北東,3.5"))
+    }
+
     private fun flight(
         id: Int,
         date: String,

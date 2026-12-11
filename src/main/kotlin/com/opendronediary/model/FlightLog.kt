@@ -22,6 +22,9 @@ data class FlightLog(
     val takeoffTime: String? = null, // 離陸時刻
     val landingTime: String? = null, // 着陸時刻
     val flightSummary: String? = null, // 飛行概要
+    val weather: String? = null, // 天候（晴れ・曇り・雨・雪・霧・その他）
+    val windDirection: String? = null, // 風向（例: 北東）
+    val windSpeed: String? = null, // 風速（m/s、自由記入）
     val totalFlightTime: String? = null, // 総飛行時間
     // Coordinate and input type fields
     val takeoffInputType: String = "text", // 離陸場所入力種別 (text or coordinates)

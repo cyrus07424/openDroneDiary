@@ -32,7 +32,10 @@ object FlightLogCsvExporter {
         "飛行の安全に影響のあった事項",
         "不具合及びその対応",
         "飛行許可・承認番号",
-        "飛行概要"
+        "飛行概要",
+        "天候",
+        "風向",
+        "風速"
     )
 
     fun export(logs: List<FlightLog>, aircraftById: Map<Int, Aircraft>): String {
@@ -67,7 +70,10 @@ object FlightLogCsvExporter {
                 log.safetyMatters,
                 log.issuesAndResponses,
                 log.permissionNumber,
-                log.flightSummary
+                log.flightSummary,
+                log.weather,
+                log.windDirection,
+                log.windSpeed
             ).joinToString(",") { csvCell(it) }
         }
         val headerLine = headers.joinToString(",") { csvCell(it) }

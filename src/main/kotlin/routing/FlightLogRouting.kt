@@ -140,7 +140,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params))
+                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params))
                 
                 // Send Slack notification for flight log creation
                 try {
@@ -547,6 +547,7 @@ fun Route.configureFlightLogRouting(
                                             }
                                             flightComplianceFields(aircraft, null)
                                             prohibitedAreaActFields(null)
+                                            weatherFields(null)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
@@ -1288,6 +1289,18 @@ fun Route.configureFlightLogRouting(
                                                                         +flightLog.flightSummary
                                                                     }
                                                                 }
+
+                                                                val weatherSummary = listOfNotNull(
+                                                                    flightLog.weather?.let { "天候: $it" },
+                                                                    flightLog.windDirection?.let { "風向: $it" },
+                                                                    flightLog.windSpeed?.let { "風速: $it m/s" }
+                                                                )
+                                                                if (weatherSummary.isNotEmpty()) {
+                                                                    p(classes = "mb-2") {
+                                                                        strong { +"🌤️ 天候・風況: " }
+                                                                        +weatherSummary.joinToString(" / ")
+                                                                    }
+                                                                }
                                                                 
                                                                 if (!flightLog.issuesAndResponses.isNullOrEmpty() ||
                                                                     !flightLog.issueOccurredDate.isNullOrEmpty() ||
@@ -1628,6 +1641,7 @@ fun Route.configureFlightLogRouting(
                                             }
                                             flightComplianceFields(aircraft, flightLog)
                                             prohibitedAreaActFields(flightLog)
+                                            weatherFields(flightLog)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
@@ -2015,6 +2029,10 @@ fun Route.configureFlightLogRouting(
                     flightDate = java.time.LocalDate.now().toString(),
                     // 飛行前確認は飛行ごとの確認なので、複製では引き継がない
                     prohibitedAreaActChecks = null,
+                    // 天候・風況もその飛行の条件なので、複製では引き継がない
+                    weather = null,
+                    windDirection = null,
+                    windSpeed = null,
                     cumulativeFlightMinutes = null,
                     createdAt = null,
                     updatedAt = null
@@ -2104,7 +2122,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                        ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params), session.userId)
+                        ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params), session.userId)
                         if (updated) {
                             call.respondRedirect("/flightlogs/ui?success=saved")
                         } else {
@@ -2203,7 +2221,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params))
+                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params))
                 call.respondRedirect("/flightlogs/ui?success=saved")
             } else {
                 val flightLog = call.receive<FlightLog>()
