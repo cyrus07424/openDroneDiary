@@ -431,7 +431,18 @@ fun Route.configureFlightLogRouting(
                                                                     val duration = flightLog.totalFlightTime ?: flightLog.flightDuration ?: "未設定"
                                                                     +duration
                                                                 }
-                                                                td { +flightLog.pilotName }
+                                                                td {
+                                                                    +flightLog.pilotName
+                                                                    val rowWeather = listOfNotNull(
+                                                                        flightLog.weather,
+                                                                        flightLog.windDirection?.let { "風向 $it" },
+                                                                        flightLog.windSpeed?.let { "風速 $it m/s" }
+                                                                    )
+                                                                    if (rowWeather.isNotEmpty()) {
+                                                                        br()
+                                                                        small(classes = "text-muted") { +rowWeather.joinToString(" / ") }
+                                                                    }
+                                                                }
                                                                 td(classes = "text-center") {
                                                                     a(href = "/flightlogs/ui/${flightLog.id}", classes = "btn btn-sm btn-outline-primary me-2") { +"編集" }
                                                                     form(action = "/flightlogs/ui/${flightLog.id}/copy", method = FormMethod.post, classes = "d-inline me-2") {

@@ -127,8 +127,9 @@ object WeatherOptions {
 /** 天候・風況（天候・風向・風速）をフォーム値から取り込む。いずれも任意項目。 */
 fun FlightLog.bindWeatherDetails(params: Parameters): FlightLog = copy(
     weather = WeatherOptions.normalize(params["weather"]),
-    windDirection = params["windDirection"].blankToNull(),
-    windSpeed = params["windSpeed"].blankToNull()
+    // DBの列長（風向50・風速20）を超える入力は切り詰め、保存エラーにしない
+    windDirection = params["windDirection"].blankToNull()?.take(50),
+    windSpeed = params["windSpeed"].blankToNull()?.take(20)
 )
 
 /**
@@ -160,6 +161,7 @@ fun FlowContent.weatherFields(log: FlightLog?) {
                 name = "windDirection"
                 value = log?.windDirection ?: ""
                 placeholder = "例: 北東"
+                attributes["maxlength"] = "50"
             }
         }
         div(classes = "col-md-4 mb-3") {
@@ -168,6 +170,7 @@ fun FlowContent.weatherFields(log: FlightLog?) {
                 name = "windSpeed"
                 value = log?.windSpeed ?: ""
                 placeholder = "例: 3.5"
+                attributes["maxlength"] = "20"
             }
         }
     }
