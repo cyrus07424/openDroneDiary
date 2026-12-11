@@ -5,6 +5,7 @@ import com.opendronediary.repository.AircraftRepository
 import com.opendronediary.repository.FlightLogRepository
 import org.jetbrains.exposed.sql.transactions.transaction
 import utils.FlightHours
+import utils.WeatherCatalog
 import utils.FlightTimeCalculator
 
 class FlightLogService(
@@ -26,7 +27,13 @@ class FlightLogService(
     
     fun delete(id: Int, userId: Int): Boolean = repository.delete(id, userId)
     
-    private fun enhanceFlightLogWithCalculations(flightLog: FlightLog): FlightLog {
+    private fun enhanceFlightLogWithCalculations(input: FlightLog): FlightLog {
+        // 天候・風況は全ての書き込み経路（フォーム・JSON API）で正規化する
+        val flightLog = input.copy(
+            weather = WeatherCatalog.normalize(input.weather),
+            windDirection = WeatherCatalog.normalizeWindDirection(input.windDirection),
+            windSpeed = WeatherCatalog.normalizeWindSpeed(input.windSpeed)
+        )
         // Calculate total flight time if takeoff and landing times are provided
         val calculatedFlightTime = if (!flightLog.takeoffTime.isNullOrEmpty() && !flightLog.landingTime.isNullOrEmpty()) {
             FlightTimeCalculator.calculateFlightDuration(flightLog.takeoffTime, flightLog.landingTime)

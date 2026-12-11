@@ -32,6 +32,7 @@ import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
 import utils.DailyInspectionChecklist
+import utils.WeatherCatalog
 import utils.ProhibitedAreaActCatalog
 import utils.SpecificFlightCatalog
 
@@ -116,20 +117,11 @@ fun FlightLog.bindFlightCompliance(params: Parameters, pilotService: PilotServic
     )
 }
 
-/** 飛行記録で選択できる天候の選択肢。 */
-object WeatherOptions {
-    val all: List<String> = listOf("晴れ", "曇り", "雨", "雪", "霧", "その他")
-
-    /** 選択肢にある値だけを保存対象にし、それ以外（未選択含む）は null にする。 */
-    fun normalize(value: String?): String? = value?.trim()?.takeIf { it in all }
-}
-
 /** 天候・風況（天候・風向・風速）をフォーム値から取り込む。いずれも任意項目。 */
 fun FlightLog.bindWeatherDetails(params: Parameters): FlightLog = copy(
-    weather = WeatherOptions.normalize(params["weather"]),
-    // DBの列長（風向50・風速20）を超える入力は切り詰め、保存エラーにしない
-    windDirection = params["windDirection"].blankToNull()?.take(50),
-    windSpeed = params["windSpeed"].blankToNull()?.take(20)
+    weather = WeatherCatalog.normalize(params["weather"]),
+    windDirection = WeatherCatalog.normalizeWindDirection(params["windDirection"]),
+    windSpeed = WeatherCatalog.normalizeWindSpeed(params["windSpeed"])
 )
 
 /**
@@ -146,7 +138,7 @@ fun FlowContent.weatherFields(log: FlightLog?) {
                     value = ""
                     +"選択しない"
                 }
-                WeatherOptions.all.forEach { weatherOption ->
+                WeatherCatalog.all.forEach { weatherOption ->
                     option {
                         value = weatherOption
                         if (log?.weather == weatherOption) selected = true
