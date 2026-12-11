@@ -282,6 +282,14 @@ fun Route.configureAircraftRouting(
                                         +"飛行時間 ${log.totalFlightTime ?: log.flightDuration ?: "—"} / 製造後 ${log.cumulativeFlightMinutes?.let { FlightTimeCalculator.formatMinutes(it) } ?: "—"}"
                                     }
                                     p(classes = "mb-1") { +"空域・方法: ${SpecificFlightCatalog.format(log.specificFlight).ifBlank { "—" }}" }
+                                    val carryWeather = listOfNotNull(
+                                        log.weather?.let { "天候: $it" },
+                                        log.windDirection?.let { "風向: $it" },
+                                        log.windSpeed?.let { "風速: $it m/s" }
+                                    )
+                                    if (carryWeather.isNotEmpty()) {
+                                        p(classes = "mb-1") { +carryWeather.joinToString(" / ") }
+                                    }
                                     p(classes = "mb-1") { +"小型無人機等飛行禁止法の確認: ${utils.ProhibitedAreaActCatalog.format(log.prohibitedAreaActChecks).ifBlank { "—" }}" }
                                     p(classes = "mb-0") {
                                         +"安全に影響のあった事項: ${log.safetyMatters ?: "—"} / 不具合: ${log.issuesAndResponses ?: "—"}"
