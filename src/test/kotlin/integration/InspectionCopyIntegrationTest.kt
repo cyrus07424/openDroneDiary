@@ -67,7 +67,10 @@ class InspectionCopyIntegrationTest {
         )
 
         val list = client.get("/dailyinspections/ui") { headers.append(HttpHeaders.Cookie, cookie) }
-        assertTrue(list.bodyAsText().contains("/dailyinspections/ui/${source.id}/copy"))
+        assertTrue(
+            Regex("<form[^>]*action=\"/dailyinspections/ui/${source.id}/copy\"[^>]*method=\"post\"")
+                .containsMatchIn(list.bodyAsText())
+        )
 
         val copied = client.post("/dailyinspections/ui/${source.id}/copy") {
             headers.append(HttpHeaders.Cookie, cookie)
@@ -122,7 +125,10 @@ class InspectionCopyIntegrationTest {
         )
 
         val list = client.get("/maintenanceinspections/ui") { headers.append(HttpHeaders.Cookie, cookie) }
-        assertTrue(list.bodyAsText().contains("/maintenanceinspections/ui/${source.id}/copy"))
+        assertTrue(
+            Regex("<form[^>]*action=\"/maintenanceinspections/ui/${source.id}/copy\"[^>]*method=\"post\"")
+                .containsMatchIn(list.bodyAsText())
+        )
 
         val copied = client.post("/maintenanceinspections/ui/${source.id}/copy") {
             headers.append(HttpHeaders.Cookie, cookie)
