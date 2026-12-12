@@ -84,6 +84,9 @@ fun Route.configureMaintenanceInspectionRouting(
                                                                 td { +record.contentAndReason }
                                                                 td(classes = "text-center") {
                                                                     a(href = "/maintenanceinspections/ui/${record.id}", classes = "btn btn-sm btn-outline-primary me-2") { +"編集" }
+                                                                    form(action = "/maintenanceinspections/ui/${record.id}/copy", method = FormMethod.post, classes = "d-inline me-2") {
+                                                                        submitInput(classes = "btn btn-sm btn-outline-secondary") { value = "複製" }
+                                                                    }
                                                                     form(action = "/maintenanceinspections/ui/${record.id}", method = FormMethod.post, classes = "d-inline") {
                                                                         hiddenInput { name = "_method"; value = "delete" }
                                                                         submitInput(classes = "btn btn-sm btn-outline-danger") { 
@@ -302,6 +305,31 @@ fun Route.configureMaintenanceInspectionRouting(
                     addFormSubmissionModal()
                 }
             }
+        }
+        post("/{id}/copy") {
+            val session = call.sessions.get<UserSession>()
+            if (session == null) {
+                call.respondRedirect("/login")
+                return@post
+            }
+            val id = call.parameters["id"]?.toIntOrNull()
+            val source = id?.let { maintenanceInspectionRecordService.getByIdAndUserId(it, session.userId) }
+            if (source == null) {
+                call.respond(HttpStatusCode.NotFound)
+                return@post
+            }
+            // 点検日は複製先の実施日として当日を初期値にし、編集画面で確認・修正してもらう。
+            // 実施時点の総飛行時間は元の記録時点の値なので引き継がない
+            val copied = maintenanceInspectionRecordService.add(
+                source.copy(
+                    id = 0,
+                    inspectionDate = java.time.LocalDate.now().toString(),
+                    totalFlightTime = null,
+                    createdAt = null,
+                    updatedAt = null
+                )
+            )
+            call.respondRedirect("/maintenanceinspections/ui/${copied.id}")
         }
         post("/{id}") {
             val session = call.sessions.get<UserSession>()
