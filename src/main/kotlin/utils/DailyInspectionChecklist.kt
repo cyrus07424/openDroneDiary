@@ -47,4 +47,12 @@ object DailyInspectionChecklist {
     fun abnormalLabels(values: Map<String, String?>): List<String> {
         return items.filter { values[it.field] == ABNORMAL }.map { it.label }
     }
+
+    /**
+     * 全点検項目の結果を「項目名: 結果」の形で返す。
+     * 未記入の項目も含め、全項目分を返す（携行用ページ等で様式相当の提示に使う）。
+     */
+    fun resultLines(values: Map<String, String?>): List<String> {
+        return items.map { item -> "${item.label}: ${labelOf(values[item.field])}" }
+    }
 }

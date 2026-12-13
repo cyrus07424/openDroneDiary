@@ -51,6 +51,20 @@ class FlightDiaryComplianceTest {
     }
 
     @Test
+    fun checklistResultLinesCoverAllItems() {
+        val values = mapOf(
+            "airframeResult" to DailyInspectionChecklist.NORMAL,
+            "propellerResult" to DailyInspectionChecklist.ABNORMAL
+        )
+        val lines = DailyInspectionChecklist.resultLines(values)
+        assertEquals(DailyInspectionChecklist.items.size, lines.size)
+        assertEquals("機体全般: 異常なし", lines[0])
+        assertEquals("プロペラ: 異常あり", lines[1])
+        assertEquals("フレーム: 未記入", lines[2])
+        assertEquals("バッテリー・燃料: 未記入", lines.last())
+    }
+
+    @Test
     fun snapshotCountsEarlierSameDayFlights() {
         val earlier = flight(id = 1, date = "2026-01-01", minutes = "30分")
         val laterSameDay = flight(id = 3, date = "2026-01-02", minutes = "15分")
