@@ -255,6 +255,10 @@ fun Route.configureAircraftRouting(
                                                 } else {
                                                     +"異常: ${abnormal.joinToString("、")}"
                                                 }
+                                                if (record.checklistValues().values.any { it != null }) {
+                                                    br()
+                                                    small { +DailyInspectionChecklist.resultLines(record.checklistValues()).joinToString(" / ") }
+                                                }
                                                 if (record.inspectionResult.isNotBlank()) {
                                                     br()
                                                     small { +record.inspectionResult }
