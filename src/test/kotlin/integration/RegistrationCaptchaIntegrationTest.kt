@@ -135,6 +135,47 @@ class RegistrationCaptchaIntegrationTest {
         kotlin.test.assertTrue(html.contains("weak_user@example.com"), "入力値が保持されること")
     }
 
+    @Test
+    fun `register page has captcha reload button without page reload`() = testApplication {
+        application {
+            module()
+        }
+
+        val registerPage = client.get("/register")
+        assertEquals(HttpStatusCode.OK, registerPage.status)
+        val body = registerPage.bodyAsText()
+        kotlin.test.assertTrue(body.contains("""id="registerCaptchaReload""""), "画像を更新ボタンがあること")
+        kotlin.test.assertTrue(body.contains("""id="registerCaptchaImage""""), "CAPTCHA画像に差し替え用idがあること")
+        kotlin.test.assertTrue(body.contains("/register/new-captcha"), "更新ボタンが新しいチャレンジ取得先を参照すること")
+        kotlin.test.assertFalse(body.contains("ページを再読み込みしてください"), "旧来の再読み込み案内が残っていないこと")
+    }
+
+    @Test
+    fun `new captcha endpoint returns a fresh usable challenge`() = testApplication {
+        application {
+            module()
+        }
+
+        val registerPage = client.get("/register")
+        val initialChallengeId = extractChallengeId(registerPage.bodyAsText())
+        assertNotNull(initialChallengeId)
+
+        val newCaptchaResponse = client.get("/register/new-captcha")
+        assertEquals(HttpStatusCode.OK, newCaptchaResponse.status)
+        kotlin.test.assertTrue(
+            newCaptchaResponse.headers["Content-Type"]?.startsWith("application/json") == true,
+            "JSONで返ること"
+        )
+        val newChallengeId = Regex(""""challengeId"\s*:\s*"([^"]+)"""")
+            .find(newCaptchaResponse.bodyAsText())?.groupValues?.get(1)
+        assertNotNull(newChallengeId)
+        kotlin.test.assertNotEquals(initialChallengeId, newChallengeId, "新しいチャレンジが発行されること")
+
+        val captchaResponse = client.get("/register/captcha/$newChallengeId")
+        assertEquals(HttpStatusCode.OK, captchaResponse.status)
+        assertEquals("image/png", captchaResponse.headers["Content-Type"])
+    }
+
     private fun extractChallengeId(content: String): String? {
         val match = Regex("""name="captchaChallengeId"[^>]*value="([^"]+)"""").find(content)
         return match?.groupValues?.get(1)?.takeIf { it.isNotBlank() }

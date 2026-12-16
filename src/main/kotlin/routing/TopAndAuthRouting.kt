@@ -74,6 +74,7 @@ fun HTML.registerPage(captchaChallengeId: String, state: RegisterFormState) {
                                 attributes["novalidate"] = ""
                                 hiddenInput {
                                     name = "captchaChallengeId"
+                                    id = "registerCaptchaChallengeId"
                                     value = captchaChallengeId
                                 }
                                 div(classes = "mb-3") {
@@ -148,7 +149,12 @@ fun HTML.registerPage(captchaChallengeId: String, state: RegisterFormState) {
                                             alt = "CAPTCHA画像",
                                             classes = "img-fluid border rounded"
                                         ) {
+                                            id = "registerCaptchaImage"
                                             attributes["style"] = "max-width: 220px;"
+                                        }
+                                        button(type = ButtonType.button, classes = "btn btn-outline-secondary btn-sm ms-2 align-top") {
+                                            id = "registerCaptchaReload"
+                                            +"画像を更新"
                                         }
                                     }
                                     textInput(classes = controlClasses(errors.containsKey("captchaAnswer"))) {
@@ -163,7 +169,7 @@ fun HTML.registerPage(captchaChallengeId: String, state: RegisterFormState) {
                                     }
                                     invalidFeedback(errors["captchaAnswer"])
                                     div(classes = "form-text") {
-                                        +"画像が読みにくい場合はページを再読み込みしてください。"
+                                        +"画像が読みにくい場合は「画像を更新」ボタンで新しい画像を表示できます。入力内容はそのまま残ります。"
                                     }
                                 }
 
@@ -205,6 +211,31 @@ fun HTML.registerPage(captchaChallengeId: String, state: RegisterFormState) {
                         }
                     }
                 }
+            }
+        }
+        script(type = "text/javascript") {
+            unsafe {
+                +"""
+                document.getElementById('registerCaptchaReload')?.addEventListener('click', async function () {
+                    const button = this;
+                    button.disabled = true;
+                    try {
+                        const response = await fetch('/register/new-captcha', { headers: { 'Accept': 'application/json' } });
+                        if (!response.ok) return;
+                        const data = await response.json();
+                        if (!data.challengeId) return;
+                        document.getElementById('registerCaptchaChallengeId').value = data.challengeId;
+                        document.getElementById('registerCaptchaImage').src = '/register/captcha/' + encodeURIComponent(data.challengeId);
+                        const answer = document.getElementById('registerCaptchaAnswer');
+                        answer.value = '';
+                        answer.focus();
+                    } catch (e) {
+                        // 取得に失敗した場合は従来どおりページ再読み込みで対応できるため、ここでは何もしない
+                    } finally {
+                        button.disabled = false;
+                    }
+                });
+                """
             }
         }
         addPasswordStrengthMeter()
@@ -940,6 +971,15 @@ fun Route.configureTopAndAuthRouting(
                 )
             }
         }
+    }
+
+    get("/register/new-captcha") {
+        val challenge = captchaService.createChallenge()
+        call.response.header(HttpHeaders.CacheControl, "no-store, no-cache, must-revalidate")
+        call.respondText(
+            """{"challengeId":"${challenge.id}"}""",
+            ContentType.Application.Json
+        )
     }
 
     get("/register/captcha/{challengeId}") {
