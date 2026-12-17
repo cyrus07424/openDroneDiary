@@ -73,7 +73,12 @@ class FlightDiaryComplianceTest {
         assertEquals("未記入あり", DailyInspectionChecklist.overallLabel(partial))
 
         val withAbnormal = partial + ("propellerResult" to DailyInspectionChecklist.ABNORMAL)
-        assertEquals("異常: プロペラ", DailyInspectionChecklist.overallLabel(withAbnormal))
+        assertEquals("異常: プロペラ（未記入あり）", DailyInspectionChecklist.overallLabel(withAbnormal))
+
+        val allKnownWithAbnormal = DailyInspectionChecklist.items.associate {
+            it.field to if (it.field == "propellerResult") DailyInspectionChecklist.ABNORMAL else DailyInspectionChecklist.NORMAL
+        }
+        assertEquals("異常: プロペラ", DailyInspectionChecklist.overallLabel(allKnownWithAbnormal))
 
         assertNull(DailyInspectionChecklist.overallLabel(emptyMap()))
         assertNull(DailyInspectionChecklist.overallLabel(mapOf("airframeResult" to "  ")))

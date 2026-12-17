@@ -47,6 +47,19 @@ class DailyInspectionCsvExporterTest {
         )
     }
 
+    @Test
+    fun exportsUnknownChecklistValueAsUnknownLabel() {
+        val records = listOf(record(1, "2026-01-01", "loc", airframe = "maybe"))
+
+        val csv = DailyInspectionCsvExporter.export(records, emptyMap())
+
+        assertEquals(
+            "\uFEFF点検年月日,場所,実施者,登録記号,機体全般,プロペラ,フレーム,通信系統,推進系統,電源系統,自動制御系統,操縦装置,バッテリー・燃料,特記事項\n" +
+                "2026-01-01,loc,inspector,,不明な値,未記入,未記入,未記入,未記入,未記入,未記入,未記入,未記入,\n",
+            csv
+        )
+    }
+
     private fun record(
         id: Int,
         date: String,

@@ -36,18 +36,22 @@ object DailyInspectionChecklist {
      * チェックリストに値が1つもない場合は null（呼び出し側が従来表示へフォールバックする）。
      */
     fun overallLabel(values: Map<String, String?>): String? {
-        val abnormal = abnormalLabels(values)
-        if (abnormal.isNotEmpty()) {
-            return "異常: ${abnormal.joinToString("、")}"
-        }
         val present = items.map { values[it.field] }.filter { !it.isNullOrBlank() }
         if (present.isEmpty()) {
             return null
         }
+        val incompleteSuffix = when {
+            present.any { !isKnown(it) } -> "（不明な値あり）"
+            present.size < items.size -> "（未記入あり）"
+            else -> ""
+        }
+        val abnormal = abnormalLabels(values)
+        if (abnormal.isNotEmpty()) {
+            return "異常: ${abnormal.joinToString("、")}$incompleteSuffix"
+        }
         return when {
-            present.size == items.size && present.all { it == NORMAL } -> "異常なし"
-            present.any { !isKnown(it) } -> "不明な値あり"
-            else -> "未記入あり"
+            incompleteSuffix.isNotEmpty() -> incompleteSuffix.removeSurrounding("（", "）")
+            else -> "異常なし"
         }
     }
 
