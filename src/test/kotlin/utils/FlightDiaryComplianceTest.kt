@@ -65,6 +65,31 @@ class FlightDiaryComplianceTest {
     }
 
     @Test
+    fun checklistOverallLabelRequiresAllItemsNormal() {
+        val allNormal = DailyInspectionChecklist.items.associate { it.field to DailyInspectionChecklist.NORMAL }
+        assertEquals("異常なし", DailyInspectionChecklist.overallLabel(allNormal))
+
+        val partial = mapOf("airframeResult" to DailyInspectionChecklist.NORMAL)
+        assertEquals("未記入あり", DailyInspectionChecklist.overallLabel(partial))
+
+        val withAbnormal = partial + ("propellerResult" to DailyInspectionChecklist.ABNORMAL)
+        assertEquals("異常: プロペラ", DailyInspectionChecklist.overallLabel(withAbnormal))
+
+        assertNull(DailyInspectionChecklist.overallLabel(emptyMap()))
+        assertNull(DailyInspectionChecklist.overallLabel(mapOf("airframeResult" to "  ")))
+    }
+
+    @Test
+    fun checklistDistinguishesUnknownValueFromMissing() {
+        val values = mapOf("airframeResult" to "maybe")
+        assertEquals("不明な値", DailyInspectionChecklist.labelOf("maybe"))
+        assertEquals("未記入", DailyInspectionChecklist.labelOf(null))
+        assertEquals("未記入", DailyInspectionChecklist.labelOf(" "))
+        assertEquals("不明な値あり", DailyInspectionChecklist.overallLabel(values))
+        assertEquals("機体全般: 不明な値", DailyInspectionChecklist.resultLines(values)[0])
+    }
+
+    @Test
     fun snapshotCountsEarlierSameDayFlights() {
         val earlier = flight(id = 1, date = "2026-01-01", minutes = "30分")
         val laterSameDay = flight(id = 3, date = "2026-01-02", minutes = "15分")

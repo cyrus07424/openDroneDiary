@@ -22,10 +22,33 @@ object DailyInspectionChecklist {
         Item("batteryResult", "バッテリー・燃料", "残量と固定状態")
     )
 
-    fun labelOf(value: String?): String = when (value) {
-        NORMAL -> "異常なし"
-        ABNORMAL -> "異常あり"
-        else -> "未記入"
+    fun labelOf(value: String?): String = when {
+        value == NORMAL -> "異常なし"
+        value == ABNORMAL -> "異常あり"
+        value.isNullOrBlank() -> "未記入"
+        else -> "不明な値"
+    }
+
+    /**
+     * 点検項目全体の要約ラベル。
+     * 全項目が記入済みで異常がない場合のみ「異常なし」とし、
+     * 未記入や不明な値が混ざる場合はその旨を返す。
+     * チェックリストに値が1つもない場合は null（呼び出し側が従来表示へフォールバックする）。
+     */
+    fun overallLabel(values: Map<String, String?>): String? {
+        val abnormal = abnormalLabels(values)
+        if (abnormal.isNotEmpty()) {
+            return "異常: ${abnormal.joinToString("、")}"
+        }
+        val present = items.map { values[it.field] }.filter { !it.isNullOrBlank() }
+        if (present.isEmpty()) {
+            return null
+        }
+        return when {
+            present.size == items.size && present.all { it == NORMAL } -> "異常なし"
+            present.any { !isKnown(it) } -> "不明な値あり"
+            else -> "未記入あり"
+        }
     }
 
     fun isKnown(value: String?): Boolean = value == NORMAL || value == ABNORMAL
