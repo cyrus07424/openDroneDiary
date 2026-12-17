@@ -78,14 +78,7 @@ fun Route.configureDailyInspectionRouting(
                                                                 td { +record.inspectorName }
                                                                 td { +(record.aircraftId?.let { aircraftById[it]?.registrationSymbol } ?: "—") }
                                                                 td {
-                                                                    val abnormal = utils.DailyInspectionChecklist.abnormalLabels(record.checklistValues())
-                                                                    if (abnormal.isNotEmpty()) {
-                                                                        +"異常: ${abnormal.joinToString("、")}"
-                                                                    } else if (record.checklistValues().values.any { it != null }) {
-                                                                        +"異常なし"
-                                                                    } else {
-                                                                        +record.inspectionResult
-                                                                    }
+                                                                    +(utils.DailyInspectionChecklist.overallLabel(record.checklistValues()) ?: record.inspectionResult)
                                                                 }
                                                                 td {
                                                                     +(record.inspectionResult.ifBlank { "—" })

@@ -249,12 +249,7 @@ fun Route.configureAircraftRouting(
                                             td { +record.location }
                                             td { +record.inspectorName }
                                             td {
-                                                val abnormal = DailyInspectionChecklist.abnormalLabels(record.checklistValues())
-                                                if (abnormal.isEmpty()) {
-                                                    +"異常なし"
-                                                } else {
-                                                    +"異常: ${abnormal.joinToString("、")}"
-                                                }
+                                                +(DailyInspectionChecklist.overallLabel(record.checklistValues()) ?: "未記入")
                                                 if (record.checklistValues().values.any { it != null }) {
                                                     br()
                                                     small { +DailyInspectionChecklist.resultLines(record.checklistValues()).joinToString(" / ") }

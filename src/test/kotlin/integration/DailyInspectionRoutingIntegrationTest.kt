@@ -73,6 +73,7 @@ class DailyInspectionRoutingIntegrationTest {
         assertEquals(HttpStatusCode.OK, response.status)
         assertTrue(html.contains("<th>特記事項</th>"))
         assertTrue(html.contains("<td>プロペラに傷あり</td>"))
-        assertTrue(html.contains("異常なし"))
+        // チェックリストは機体全般のみ記入済みのため、結果欄は「異常なし」ではなく「未記入あり」になる
+        assertTrue(html.contains("<td>未記入あり</td>"))
     }
 }
