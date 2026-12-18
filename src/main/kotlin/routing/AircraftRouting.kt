@@ -284,7 +284,8 @@ fun Route.configureAircraftRouting(
                                     val carryWeather = listOfNotNull(
                                         log.weather?.let { "天候: $it" },
                                         log.windDirection?.let { "風向: $it" },
-                                        log.windSpeed?.let { "風速: $it m/s" }
+                                        log.windSpeed?.let { "風速: $it m/s" },
+                                        log.temperature?.let { "気温: $it ℃" }
                                     )
                                     if (carryWeather.isNotEmpty()) {
                                         p(classes = "mb-1") { +carryWeather.joinToString(" / ") }

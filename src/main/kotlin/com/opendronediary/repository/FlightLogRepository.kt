@@ -36,6 +36,7 @@ class FlightLogRepository {
             weather = row[FlightLogs.weather],
             windDirection = row[FlightLogs.windDirection],
             windSpeed = row[FlightLogs.windSpeed],
+            temperature = row[FlightLogs.temperature],
             totalFlightTime = row[FlightLogs.totalFlightTime],
             takeoffInputType = row[FlightLogs.takeoffInputType],
             landingInputType = row[FlightLogs.landingInputType],
@@ -85,6 +86,7 @@ class FlightLogRepository {
             it[weather] = flightLog.weather
             it[windDirection] = flightLog.windDirection
             it[windSpeed] = flightLog.windSpeed
+            it[temperature] = flightLog.temperature
             it[totalFlightTime] = flightLog.totalFlightTime
             it[takeoffInputType] = flightLog.takeoffInputType
             it[landingInputType] = flightLog.landingInputType
@@ -129,6 +131,7 @@ class FlightLogRepository {
             it[weather] = flightLog.weather
             it[windDirection] = flightLog.windDirection
             it[windSpeed] = flightLog.windSpeed
+            it[temperature] = flightLog.temperature
             it[totalFlightTime] = flightLog.totalFlightTime
             it[takeoffInputType] = flightLog.takeoffInputType
             it[landingInputType] = flightLog.landingInputType

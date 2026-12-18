@@ -117,11 +117,12 @@ fun FlightLog.bindFlightCompliance(params: Parameters, pilotService: PilotServic
     )
 }
 
-/** 天候・風況（天候・風向・風速）をフォーム値から取り込む。いずれも任意項目。 */
+/** 天候・風況（天候・風向・風速・気温）をフォーム値から取り込む。いずれも任意項目。 */
 fun FlightLog.bindWeatherDetails(params: Parameters): FlightLog = copy(
     weather = WeatherCatalog.normalize(params["weather"]),
     windDirection = WeatherCatalog.normalizeWindDirection(params["windDirection"]),
-    windSpeed = WeatherCatalog.normalizeWindSpeed(params["windSpeed"])
+    windSpeed = WeatherCatalog.normalizeWindSpeed(params["windSpeed"]),
+    temperature = WeatherCatalog.normalizeTemperature(params["temperature"])
 )
 
 /**
@@ -162,6 +163,15 @@ fun FlowContent.weatherFields(log: FlightLog?) {
                 name = "windSpeed"
                 value = log?.windSpeed ?: ""
                 placeholder = "例: 3.5"
+                attributes["maxlength"] = "20"
+            }
+        }
+        div(classes = "col-md-4 mb-3") {
+            label(classes = "form-label") { +"気温 ℃（任意）" }
+            textInput(classes = "form-control") {
+                name = "temperature"
+                value = log?.temperature ?: ""
+                placeholder = "例: 18"
                 attributes["maxlength"] = "20"
             }
         }

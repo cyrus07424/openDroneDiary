@@ -32,7 +32,8 @@ class FlightLogService(
         val flightLog = input.copy(
             weather = WeatherCatalog.normalize(input.weather),
             windDirection = WeatherCatalog.normalizeWindDirection(input.windDirection),
-            windSpeed = WeatherCatalog.normalizeWindSpeed(input.windSpeed)
+            windSpeed = WeatherCatalog.normalizeWindSpeed(input.windSpeed),
+            temperature = WeatherCatalog.normalizeTemperature(input.temperature)
         )
         // Calculate total flight time if takeoff and landing times are provided
         val calculatedFlightTime = if (!flightLog.takeoffTime.isNullOrEmpty() && !flightLog.landingTime.isNullOrEmpty()) {

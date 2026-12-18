@@ -35,7 +35,8 @@ object FlightLogCsvExporter {
         "飛行概要",
         "天候",
         "風向",
-        "風速"
+        "風速",
+        "気温"
     )
 
     fun export(logs: List<FlightLog>, aircraftById: Map<Int, Aircraft>): String {
@@ -73,7 +74,8 @@ object FlightLogCsvExporter {
                 log.flightSummary,
                 log.weather,
                 log.windDirection,
-                log.windSpeed
+                log.windSpeed,
+                log.temperature
             ).joinToString(",") { csvCell(it) }
         }
         val headerLine = headers.joinToString(",") { csvCell(it) }
