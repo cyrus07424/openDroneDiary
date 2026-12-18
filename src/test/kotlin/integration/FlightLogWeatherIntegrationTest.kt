@@ -55,7 +55,7 @@ class FlightLogWeatherIntegrationTest {
             append("weather", "晴れ")
             append("windDirection", "北東")
             append("windSpeed", "3.5")
-            append("temperature", "18")
+            append("temperature", "21")
         }) {
             headers.append(HttpHeaders.Cookie, cookie)
         }
@@ -65,7 +65,7 @@ class FlightLogWeatherIntegrationTest {
         assertEquals("晴れ", saved.weather)
         assertEquals("北東", saved.windDirection)
         assertEquals("3.5", saved.windSpeed)
-        assertEquals("18", saved.temperature)
+        assertEquals("21", saved.temperature)
 
         val edit = client.get("/flightlogs/ui/${saved.id}") {
             headers.append(HttpHeaders.Cookie, cookie)
@@ -76,7 +76,9 @@ class FlightLogWeatherIntegrationTest {
         assertTrue(body.contains("北東"))
         assertTrue(body.contains("3.5"))
         assertTrue(body.contains("気温 ℃（任意）"))
-        assertTrue(body.contains("18"))
+        assertTrue(
+            Regex("""<input\b(?=[^>]*\bname="temperature")(?=[^>]*\bvalue="21")[^>]*>""").containsMatchIn(body)
+        )
     }
 
     @Test
