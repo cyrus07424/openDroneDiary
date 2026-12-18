@@ -436,7 +436,8 @@ fun Route.configureFlightLogRouting(
                                                                     val rowWeather = listOfNotNull(
                                                                         flightLog.weather,
                                                                         flightLog.windDirection?.let { "風向 $it" },
-                                                                        flightLog.windSpeed?.let { "風速 $it m/s" }
+                                                                        flightLog.windSpeed?.let { "風速 $it m/s" },
+                                                                        flightLog.temperature?.let { "気温 $it ℃" }
                                                                     )
                                                                     if (rowWeather.isNotEmpty()) {
                                                                         br()
@@ -1304,7 +1305,8 @@ fun Route.configureFlightLogRouting(
                                                                 val weatherSummary = listOfNotNull(
                                                                     flightLog.weather?.let { "天候: $it" },
                                                                     flightLog.windDirection?.let { "風向: $it" },
-                                                                    flightLog.windSpeed?.let { "風速: $it m/s" }
+                                                                    flightLog.windSpeed?.let { "風速: $it m/s" },
+                                                                    flightLog.temperature?.let { "気温: $it ℃" }
                                                                 )
                                                                 if (weatherSummary.isNotEmpty()) {
                                                                     p(classes = "mb-2") {
@@ -2044,6 +2046,7 @@ fun Route.configureFlightLogRouting(
                     weather = null,
                     windDirection = null,
                     windSpeed = null,
+                    temperature = null,
                     cumulativeFlightMinutes = null,
                     createdAt = null,
                     updatedAt = null

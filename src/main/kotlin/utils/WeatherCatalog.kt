@@ -14,4 +14,8 @@ object WeatherCatalog {
     /** 風速の列長（20文字）に合わせて切り詰める。空白のみの値は null にする。 */
     fun normalizeWindSpeed(value: String?): String? =
         value?.trim()?.ifEmpty { null }?.take(20)
+
+    /** 気温の列長（20文字）に合わせて切り詰める。空白のみの値は null にする。 */
+    fun normalizeTemperature(value: String?): String? =
+        value?.trim()?.ifEmpty { null }?.take(20)
 }

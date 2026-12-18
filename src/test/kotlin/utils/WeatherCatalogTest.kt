@@ -23,4 +23,12 @@ class WeatherCatalogTest {
         assertNull(WeatherCatalog.normalizeWindSpeed("   "))
         assertNull(WeatherCatalog.normalizeWindDirection(null))
     }
+
+    @Test
+    fun temperatureIsTrimmedAndTruncatedToColumnLimit() {
+        assertEquals("18", WeatherCatalog.normalizeTemperature(" 18 "))
+        assertEquals("1".repeat(20), WeatherCatalog.normalizeTemperature("1".repeat(30)))
+        assertNull(WeatherCatalog.normalizeTemperature("   "))
+        assertNull(WeatherCatalog.normalizeTemperature(null))
+    }
 }

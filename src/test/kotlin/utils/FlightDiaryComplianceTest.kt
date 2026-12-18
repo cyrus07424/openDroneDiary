@@ -180,12 +180,13 @@ class FlightDiaryComplianceTest {
             userId = 1,
             weather = "晴れ",
             windDirection = "北東",
-            windSpeed = "3.5"
+            windSpeed = "3.5",
+            temperature = "18"
         )
         val csv = FlightLogCsvExporter.export(listOf(log), emptyMap())
         val lines = csv.trim().lines()
-        assertTrue(lines[0].endsWith("天候,風向,風速"))
-        assertTrue(lines[1].endsWith("晴れ,北東,3.5"))
+        assertTrue(lines[0].endsWith("天候,風向,風速,気温"))
+        assertTrue(lines[1].endsWith("晴れ,北東,3.5,18"))
     }
 
     private fun flight(

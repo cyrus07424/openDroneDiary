@@ -60,6 +60,7 @@ object FlightLogs : Table() {
     val weather = varchar("weather", 50).nullable()
     val windDirection = varchar("wind_direction", 50).nullable()
     val windSpeed = varchar("wind_speed", 20).nullable()
+    val temperature = varchar("temperature", 20).nullable()
     val totalFlightTime = varchar("total_flight_time", 20).nullable()
     
     // Coordinate and input type fields
