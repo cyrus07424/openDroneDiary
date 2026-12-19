@@ -1810,7 +1810,7 @@ fun Route.configureFlightLogRouting(
                                                         value = flightLog.landingTime ?: flightLog.takeoffLandingTime ?: ""
                                                         required = true
                                                     }
-                                                    div(classes = "form-text") { +"日をまたぐ場合は、着陸時刻が離陸時刻より前になるように入力してください（翌日着陸として表示・計算されます）" }
+                                                    div(classes = "form-text") { +"日をまたぐ場合は、着陸時刻が離陸時刻より前になるように入力してください（翌日着陸として表示されます）。飛行時間を再計算するには、飛行時間欄を空欄にしてください。" }
                                                 }
                                             }
                                             div(classes = "row") {
