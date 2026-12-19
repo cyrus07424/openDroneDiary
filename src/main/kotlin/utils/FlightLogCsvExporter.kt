@@ -65,7 +65,7 @@ object FlightLogCsvExporter {
                 takeoff,
                 log.takeoffTime ?: log.takeoffLandingTime,
                 landing,
-                log.landingTime,
+                FlightTimeCalculator.landingTimeDisplay(log.takeoffTime, log.landingTime),
                 duration,
                 cumulative,
                 log.safetyMatters,

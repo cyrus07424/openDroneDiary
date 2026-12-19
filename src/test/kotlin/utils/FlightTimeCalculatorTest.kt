@@ -58,6 +58,24 @@ class FlightTimeCalculatorTest {
     }
     
     @Test
+    fun testIsNextDayLanding() {
+        assertTrue(FlightTimeCalculator.isNextDayLanding("23:50", "00:10"))
+        assertFalse(FlightTimeCalculator.isNextDayLanding("10:00", "11:00"))
+        assertFalse(FlightTimeCalculator.isNextDayLanding("10:00", "10:00"))
+        assertFalse(FlightTimeCalculator.isNextDayLanding(null, "00:10"))
+        assertFalse(FlightTimeCalculator.isNextDayLanding("23:50", null))
+        assertFalse(FlightTimeCalculator.isNextDayLanding("abc", "00:10"))
+    }
+
+    @Test
+    fun testLandingTimeDisplay() {
+        assertEquals("00:10（翌日）", FlightTimeCalculator.landingTimeDisplay("23:50", "00:10"))
+        assertEquals("11:00", FlightTimeCalculator.landingTimeDisplay("10:00", "11:00"))
+        assertEquals("10:00", FlightTimeCalculator.landingTimeDisplay("10:00", "10:00"))
+        assertNull(FlightTimeCalculator.landingTimeDisplay("23:50", null))
+    }
+
+    @Test
     fun testIsValidTimeFormat() {
         // Valid formats
         assertTrue(FlightTimeCalculator.isValidTimeFormat("10:30"))
