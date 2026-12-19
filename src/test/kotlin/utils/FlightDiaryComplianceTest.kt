@@ -47,10 +47,14 @@ class FlightDiaryComplianceTest {
             totalFlightTime = "20分"
         )
         val csv = FlightLogCsvExporter.export(listOf(log), emptyMap())
-        assertTrue(csv.contains("00:10（翌日）"), csv)
+        val header = csv.trim().lines()[0].removePrefix("\uFEFF").split(",")
+        val landingIdx = header.indexOf("着陸時刻")
+        assertTrue(landingIdx >= 0, csv)
+        val row = csv.trim().lines()[1].split(",")
+        assertEquals("00:10（翌日）", row[landingIdx])
         val sameDay = log.copy(takeoffTime = "10:00", landingTime = "10:20")
         val csv2 = FlightLogCsvExporter.export(listOf(sameDay), emptyMap())
-        assertFalse(csv2.contains("翌日"), csv2)
+        assertEquals("10:20", csv2.trim().lines()[1].split(",")[landingIdx])
     }
 
     @Test
