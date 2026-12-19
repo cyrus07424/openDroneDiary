@@ -48,6 +48,28 @@ object FlightTimeCalculator {
     }
     
     /**
+     * 着陸時刻が離陸時刻より前であれば、日をまたいだ飛行（着陸は翌日）とみなす。
+     * 飛行時間の計算（calculateFlightDuration）と同じ判定を使う。
+     */
+    fun isNextDayLanding(takeoffTime: String?, landingTime: String?): Boolean {
+        if (takeoffTime.isNullOrEmpty() || landingTime.isNullOrEmpty()) return false
+        return try {
+            LocalTime.parse(landingTime).isBefore(LocalTime.parse(takeoffTime))
+        } catch (e: DateTimeParseException) {
+            false
+        }
+    }
+
+    /**
+     * 表示用の着陸時刻。日をまたいだ飛行では「HH:MM（翌日）」と表示し、
+     * 取扱要領の「日をまたいだ飛行を行った場合は、それがわかるように記入する」に対応する。
+     */
+    fun landingTimeDisplay(takeoffTime: String?, landingTime: String?): String? {
+        if (landingTime.isNullOrEmpty()) return landingTime
+        return if (isNextDayLanding(takeoffTime, landingTime)) "$landingTime（翌日）" else landingTime
+    }
+
+    /**
      * Validate time format (HH:MM)
      * @param time Time string to validate
      * @return true if valid format, false otherwise

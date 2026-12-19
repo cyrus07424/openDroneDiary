@@ -275,7 +275,7 @@ fun Route.configureAircraftRouting(
                                         +"技能証明: ${log.skillCertificateNumber ?: "—"} / 目的: ${log.flightPurpose ?: "—"} / 経路: ${log.flightRoute ?: "—"}"
                                     }
                                     p(classes = "mb-1") {
-                                        +"離陸 ${log.takeoffTime ?: "—"} ${log.takeoffLocation ?: log.takeoffLandingLocation ?: ""} / 着陸 ${log.landingTime ?: "—"} ${log.landingLocation ?: ""}"
+                                        +"離陸 ${log.takeoffTime ?: "—"} ${log.takeoffLocation ?: log.takeoffLandingLocation ?: ""} / 着陸 ${FlightTimeCalculator.landingTimeDisplay(log.takeoffTime, log.landingTime) ?: "—"} ${log.landingLocation ?: ""}"
                                     }
                                     p(classes = "mb-1") {
                                         +"飛行時間 ${log.totalFlightTime ?: log.flightDuration ?: "—"} / 製造後 ${log.cumulativeFlightMinutes?.let { FlightTimeCalculator.formatMinutes(it) } ?: "—"}"

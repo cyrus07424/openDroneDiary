@@ -16,6 +16,7 @@ import kotlinx.html.*
 import utils.GTMHelper.addGTMBodyScript
 import utils.PolicyHelper.addFooter
 import utils.RequestContextHelper
+import utils.FlightTimeCalculator
 import routing.bootstrapHead
 import routing.addFormSubmissionModal
 import java.math.BigDecimal
@@ -420,7 +421,7 @@ fun Route.configureFlightLogRouting(
                                                                 td { 
                                                                     // Use new fields if available, fallback to legacy field
                                                                     val time = if (!flightLog.takeoffTime.isNullOrEmpty() && !flightLog.landingTime.isNullOrEmpty()) {
-                                                                        "${flightLog.takeoffTime} - ${flightLog.landingTime}"
+                                                                        "${flightLog.takeoffTime} - ${FlightTimeCalculator.landingTimeDisplay(flightLog.takeoffTime, flightLog.landingTime)}"
                                                                     } else {
                                                                         flightLog.takeoffLandingTime ?: "未設定"
                                                                     }
@@ -682,6 +683,7 @@ fun Route.configureFlightLogRouting(
                                                         type = InputType.time
                                                         required = true
                                                     }
+                                                    div(classes = "form-text") { +"日をまたぐ場合は、着陸時刻が離陸時刻より前になるように入力してください（翌日着陸として表示・計算されます）" }
                                                 }
                                             }
                                             div(classes = "row") {
@@ -1059,7 +1061,7 @@ fun Route.configureFlightLogRouting(
                             }
                             
                             val time = if (!flightLog.takeoffTime.isNullOrEmpty() && !flightLog.landingTime.isNullOrEmpty()) {
-                                " (${flightLog.takeoffTime}-${flightLog.landingTime})"
+                                " (${flightLog.takeoffTime}-${FlightTimeCalculator.landingTimeDisplay(flightLog.takeoffTime, flightLog.landingTime)})"
                             } else if (!flightLog.takeoffLandingTime.isNullOrEmpty()) {
                                 " (${flightLog.takeoffLandingTime})"
                             } else ""
@@ -1258,7 +1260,7 @@ fun Route.configureFlightLogRouting(
                                                                             }
                                                                             p(classes = "mb-2") {
                                                                                 strong { +"🕐 着陸時刻: " }
-                                                                                +flightLog.landingTime
+                                                                                +(FlightTimeCalculator.landingTimeDisplay(flightLog.takeoffTime, flightLog.landingTime) ?: flightLog.landingTime)
                                                                             }
                                                                         } else if (!flightLog.takeoffLandingTime.isNullOrEmpty()) {
                                                                             p(classes = "mb-2") {
@@ -1808,6 +1810,7 @@ fun Route.configureFlightLogRouting(
                                                         value = flightLog.landingTime ?: flightLog.takeoffLandingTime ?: ""
                                                         required = true
                                                     }
+                                                    div(classes = "form-text") { +"日をまたぐ場合は、着陸時刻が離陸時刻より前になるように入力してください（翌日着陸として表示・計算されます）" }
                                                 }
                                             }
                                             div(classes = "row") {

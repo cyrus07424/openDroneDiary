@@ -36,6 +36,24 @@ class FlightDiaryComplianceTest {
     }
 
     @Test
+    fun flightLogCsvMarksNextDayLanding() {
+        val log = FlightLog(
+            id = 1,
+            userId = 1,
+            flightDate = "2026-12-19",
+            pilotName = "TEST-Muse",
+            takeoffTime = "23:50",
+            landingTime = "00:10",
+            totalFlightTime = "20分"
+        )
+        val csv = FlightLogCsvExporter.export(listOf(log), emptyMap())
+        assertTrue(csv.contains("00:10（翌日）"), csv)
+        val sameDay = log.copy(takeoffTime = "10:00", landingTime = "10:20")
+        val csv2 = FlightLogCsvExporter.export(listOf(sameDay), emptyMap())
+        assertFalse(csv2.contains("翌日"), csv2)
+    }
+
+    @Test
     fun checklistSummarizesKnownResultsOnly() {
         val values = mapOf(
             "airframeResult" to DailyInspectionChecklist.NORMAL,
