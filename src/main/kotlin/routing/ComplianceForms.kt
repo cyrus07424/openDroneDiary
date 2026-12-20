@@ -20,6 +20,7 @@ import kotlinx.html.label
 import kotlinx.html.option
 import kotlinx.html.p
 import kotlinx.html.radioInput
+import kotlinx.html.script
 import kotlinx.html.select
 import kotlinx.html.small
 import kotlinx.html.span
@@ -31,7 +32,9 @@ import kotlinx.html.textInput
 import kotlinx.html.th
 import kotlinx.html.thead
 import kotlinx.html.tr
+import kotlinx.html.unsafe
 import utils.DailyInspectionChecklist
+import utils.SafetyMatterTemplates
 import utils.WeatherCatalog
 import utils.ProhibitedAreaActCatalog
 import utils.SpecificFlightCatalog
@@ -303,12 +306,47 @@ fun FlowContent.flightComplianceFields(aircraft: List<Aircraft>, log: FlightLog?
             }
             div(classes = "row") {
                 div(classes = "col-md-6 mb-3") {
-                    label(classes = "form-label") { +"飛行の安全に影響のあった事項" }
+                    label(classes = "form-label") {
+                        htmlFor = "safetyMatters"
+                        +"飛行の安全に影響のあった事項"
+                    }
                     textArea(classes = "form-control") {
+                        id = "safetyMatters"
                         name = "safetyMatters"
                         rows = "2"
                         placeholder = "なければ「なし」"
                         +(log?.safetyMatters ?: "")
+                    }
+                    div(classes = "form-text") {
+                        +"記載例: 当日の気象状況（降雨・強風・気温など）、飛行中の急な気象変化、機体の不具合など、安全に影響があった事項を書いてください。下のボタンで記載例を入力欄へ挿入できます。"
+                    }
+                    div(classes = "mt-2") {
+                        SafetyMatterTemplates.all.forEach { template ->
+                            button(classes = "btn btn-sm btn-outline-secondary me-1 mb-1", type = kotlinx.html.ButtonType.button) {
+                                attributes["data-safety-template"] = template
+                                +"例: $template"
+                            }
+                        }
+                    }
+                    script {
+                        unsafe {
+                            +"""
+                                document.querySelectorAll('[data-safety-template]').forEach(function (btn) {
+                                    btn.addEventListener('click', function () {
+                                        var field = document.getElementById('safetyMatters');
+                                        if (!field) return;
+                                        var text = btn.getAttribute('data-safety-template');
+                                        var current = field.value.trim();
+                                        if (!current || current === 'なし') {
+                                            field.value = text;
+                                        } else if (!current.includes(text)) {
+                                            field.value = current + '\n' + text;
+                                        }
+                                        field.focus();
+                                    });
+                                });
+                            """.trimIndent()
+                        }
                     }
                 }
                 div(classes = "col-md-6 mb-3") {
