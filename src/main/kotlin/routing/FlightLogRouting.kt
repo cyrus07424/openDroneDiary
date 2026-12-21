@@ -36,8 +36,17 @@ fun Route.configureFlightLogRouting(
                 return@get
             }
             val logs = flightLogService.getAllByUserId(session.userId)
+            val filterCriteria = utils.FlightLogFilterCriteria(
+                fromDate = call.request.queryParameters["fromDate"],
+                toDate = call.request.queryParameters["toDate"],
+                keyword = call.request.queryParameters["keyword"],
+                aircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull(),
+                pilotName = call.request.queryParameters["pilotName"],
+                sort = utils.FlightLogSort.fromParam(call.request.queryParameters["sort"])
+            )
+            val filteredLogs = utils.FlightLogFilter.filter(logs, filterCriteria)
             val aircraftById = aircraftService.getAllByUserId(session.userId).associateBy { it.id }
-            val csv = utils.FlightLogCsvExporter.export(logs, aircraftById)
+            val csv = utils.FlightLogCsvExporter.export(filteredLogs, aircraftById)
             call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"flight-records.csv\"")
             call.respondText(csv, ContentType.Text.CSV.withCharset(Charsets.UTF_8))
         }
@@ -240,9 +249,12 @@ fun Route.configureFlightLogRouting(
                 toDate = call.request.queryParameters["toDate"],
                 keyword = call.request.queryParameters["keyword"],
                 aircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull(),
+                pilotName = call.request.queryParameters["pilotName"],
                 sort = utils.FlightLogSort.fromParam(call.request.queryParameters["sort"])
             )
             val filteredFlightLogs = utils.FlightLogFilter.filter(flightLogs, filterCriteria)
+            val pilotNameOptions = (flightLogs.mapNotNull { it.pilotName?.trim()?.takeIf { name -> name.isNotEmpty() } } +
+                pilots.map { it.name.trim() }).distinct().sorted()
             call.respondHtml {
                 head { 
                     bootstrapHead("飛行記録一覧")
@@ -271,7 +283,7 @@ fun Route.configureFlightLogRouting(
                                         div {
                                             a(href = "/dashboard", classes = "btn btn-outline-success btn-sm me-2") { +"ダッシュボード" }
                                             a(href = "/aircraft/ui", classes = "btn btn-outline-secondary btn-sm me-2") { +"機体" }
-                                            a(href = "/flightlogs/export.csv", classes = "btn btn-outline-success btn-sm me-2") { +"CSV" }
+                                            a(href = "/flightlogs/export.csv" + filterCriteria.toQueryString(), classes = "btn btn-outline-success btn-sm me-2") { +"CSV" }
                                             a(href = "/flightlogs/ui/heatmap", classes = "btn btn-outline-warning btn-sm me-2") { +"🗺️ ヒートマップ" }
                                             a(href = "/flightlogs/ui/calendar", classes = "btn btn-outline-info btn-sm me-2") { +"📅 カレンダー表示" }
                                             a(href = "/flightlogs/ui/timeline", classes = "btn btn-outline-info btn-sm me-2") { +"📊 タイムライン表示" }
@@ -316,6 +328,25 @@ fun Route.configureFlightLogRouting(
                                                                 value = ac.id.toString()
                                                                 if (filterCriteria.aircraftId == ac.id) selected = true
                                                                 +ac.displayName()
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                div(classes = "col-md-2") {
+                                                    label(classes = "form-label") { htmlFor = "flightLogPilot"; +"操縦者" }
+                                                    select(classes = "form-select") {
+                                                        id = "flightLogPilot"
+                                                        name = "pilotName"
+                                                        option {
+                                                            value = ""
+                                                            if (filterCriteria.pilotName.isNullOrBlank()) selected = true
+                                                            +"すべて"
+                                                        }
+                                                        pilotNameOptions.forEach { pilotNameOption ->
+                                                            option {
+                                                                value = pilotNameOption
+                                                                if (filterCriteria.pilotName?.trim() == pilotNameOption) selected = true
+                                                                +pilotNameOption
                                                             }
                                                         }
                                                     }

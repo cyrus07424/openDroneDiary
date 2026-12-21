@@ -92,5 +92,16 @@ class FlightLogFilterIntegrationTest {
 
         val noMatch = fetch("/flightlogs/ui?keyword=存在しない場所")
         assertTrue(noMatch.contains("条件に一致する飛行記録がありません"), "一致なしの案内が表示されること")
+
+        val byPilot = fetch("/flightlogs/ui?pilotName=${java.net.URLEncoder.encode("操縦者A", Charsets.UTF_8)}")
+        assertTrue(byPilot.contains("Alpha飛行場"), "操縦者一致の記録が表示されること")
+        assertFalse(byPilot.contains("Beta飛行場"), "操縦者不一致の記録が表示されないこと")
+        assertTrue(byPilot.contains("操縦者"), "操縦者の選択欄が表示されること")
+        assertTrue(byPilot.contains("/flightlogs/export.csv?"), "CSVボタンが絞り込み条件を引き継ぐこと")
+        assertTrue(byPilot.contains("pilotName="), "CSVボタンの引き継ぎに操縦者条件が含まれること")
+
+        val pilotCsv = fetch("/flightlogs/export.csv?pilotName=${java.net.URLEncoder.encode("操縦者A", Charsets.UTF_8)}")
+        assertTrue(pilotCsv.contains("操縦者A"), "操縦者で絞り込んだCSVに一致記録が含まれること")
+        assertFalse(pilotCsv.contains("操縦者B"), "操縦者で絞り込んだCSVに不一致記録が含まれないこと")
     }
 }
