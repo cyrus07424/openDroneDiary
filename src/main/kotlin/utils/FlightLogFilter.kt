@@ -23,11 +23,31 @@ data class FlightLogFilterCriteria(
     val toDate: String? = null,
     val keyword: String? = null,
     val aircraftId: Int? = null,
+    val pilotName: String? = null,
     val sort: FlightLogSort? = null
 ) {
     val isActive: Boolean
         get() = !fromDate.isNullOrBlank() || !toDate.isNullOrBlank() ||
-            !keyword.isNullOrBlank() || aircraftId != null || sort != null
+            !keyword.isNullOrBlank() || aircraftId != null || !pilotName.isNullOrBlank() || sort != null
+
+    /** CSV出力へ絞り込み条件を引き継ぐためのクエリ文字列（条件がなければ空文字）。 */
+    fun toQueryString(): String {
+        val params = mutableListOf<Pair<String, String>>()
+        fromDate?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "fromDate" to it }
+        toDate?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "toDate" to it }
+        keyword?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "keyword" to it }
+        aircraftId?.let { params += "aircraftId" to it.toString() }
+        pilotName?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "pilotName" to it }
+        sort?.let {
+            params += "sort" to when (it) {
+                FlightLogSort.DATE_DESC -> "date_desc"
+                FlightLogSort.DATE_ASC -> "date_asc"
+            }
+        }
+        return params.joinToString("&", prefix = if (params.isEmpty()) "" else "?") { (key, value) ->
+            "$key=${java.net.URLEncoder.encode(value, Charsets.UTF_8)}"
+        }
+    }
 }
 
 object FlightLogFilter {
@@ -39,10 +59,12 @@ object FlightLogFilter {
         val from = criteria.fromDate?.trim()?.takeIf { it.isNotEmpty() }
         val to = criteria.toDate?.trim()?.takeIf { it.isNotEmpty() }
         val keyword = criteria.keyword?.trim()?.takeIf { it.isNotEmpty() }?.lowercase()
+        val pilot = criteria.pilotName?.trim()?.takeIf { it.isNotEmpty() }?.lowercase()
         val filtered = logs.filter { log ->
             (from == null || log.flightDate >= from) &&
                 (to == null || log.flightDate <= to) &&
                 (criteria.aircraftId == null || log.aircraftId == criteria.aircraftId) &&
+                (pilot == null || log.pilotName?.trim()?.lowercase() == pilot) &&
                 (keyword == null || listOfNotNull(
                     log.takeoffLocation,
                     log.landingLocation,

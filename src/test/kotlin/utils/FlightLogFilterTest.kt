@@ -91,6 +91,35 @@ class FlightLogFilterTest {
     }
 
     @Test
+    fun filtersByPilotNameExactMatch() {
+        assertEquals(
+            listOf(1, 3),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(pilotName = "山田太郎")).map { it.id }
+        )
+        // 前後の空白は無視し、部分一致では絞り込まない（操縦者の特定が目的のため完全一致）
+        assertEquals(
+            listOf(2),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(pilotName = " 佐藤花子 ")).map { it.id }
+        )
+        assertEquals(
+            emptyList(),
+            FlightLogFilter.filter(logs, FlightLogFilterCriteria(pilotName = "山田")).map { it.id }
+        )
+        assertTrue(FlightLogFilterCriteria(pilotName = "山田太郎").isActive)
+    }
+
+    @Test
+    fun queryStringCarriesFilterCriteria() {
+        val criteria = FlightLogFilterCriteria(pilotName = "山田太郎", aircraftId = 10, sort = FlightLogSort.DATE_ASC)
+        val query = criteria.toQueryString()
+        assertTrue(query.startsWith("?"))
+        assertTrue(query.contains("aircraftId=10"))
+        assertTrue(query.contains("sort=date_asc"))
+        assertTrue(query.contains("pilotName="))
+        assertEquals("", FlightLogFilterCriteria().toQueryString())
+    }
+
+    @Test
     fun blankCriteriaAreIgnored() {
         val criteria = FlightLogFilterCriteria(fromDate = " ", keyword = "  ")
         assertFalse(criteria.isActive)
