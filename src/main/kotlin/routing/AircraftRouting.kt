@@ -23,6 +23,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
+import kotlinx.html.lang
 import kotlinx.html.FormMethod
 import kotlinx.html.InputType
 import kotlinx.html.a
