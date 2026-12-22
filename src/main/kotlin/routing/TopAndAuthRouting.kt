@@ -730,6 +730,7 @@ fun Route.configureTopAndAuthRouting(
     get("/") {
         val session = call.sessions.get<UserSession>()
         call.respondHtml {
+            lang = "ja"
             head { bootstrapHead("トップ", includeSEO = true) }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()
@@ -776,6 +777,7 @@ fun Route.configureTopAndAuthRouting(
     // User authentication routes
     get("/login") {
         call.respondHtml {
+            lang = "ja"
             loginPage(LoginFormState())
         }
     }
@@ -807,6 +809,7 @@ fun Route.configureTopAndAuthRouting(
             call.respondRedirect("/")
         } else {
             call.respondHtml(HttpStatusCode.Unauthorized) {
+                lang = "ja"
                 loginPage(
                     LoginFormState(
                         email = email,
@@ -820,6 +823,7 @@ fun Route.configureTopAndAuthRouting(
     get("/register") {
         val captchaChallenge = captchaService.createChallenge()
         call.respondHtml {
+            lang = "ja"
             registerPage(captchaChallenge.id, RegisterFormState())
         }
     }
@@ -841,6 +845,7 @@ fun Route.configureTopAndAuthRouting(
         ) {
             val challenge = captchaService.createChallenge()
             call.respondHtml(status) {
+                lang = "ja"
                 registerPage(
                     challenge.id,
                     RegisterFormState(
@@ -907,6 +912,7 @@ fun Route.configureTopAndAuthRouting(
                 }
                 
                 call.respondHtml {
+                    lang = "ja"
                     head { bootstrapHead(if (emailConfigured) "確認メール送信完了" else "仮登録完了") }
                     body(classes = "d-flex flex-column min-vh-100") {
                         addGTMBodyScript()
@@ -1026,6 +1032,7 @@ fun Route.configureTopAndAuthRouting(
             }
             is ConfirmRegistrationResult.InvalidToken -> {
                 call.respondHtml(HttpStatusCode.BadRequest) {
+                    lang = "ja"
                     head { bootstrapHead("認証エラー") }
                     body(classes = "d-flex flex-column min-vh-100") {
                         addGTMBodyScript()
@@ -1052,6 +1059,7 @@ fun Route.configureTopAndAuthRouting(
             }
             is ConfirmRegistrationResult.Failure -> {
                 call.respondHtml(HttpStatusCode.Conflict) {
+                    lang = "ja"
                     head { bootstrapHead("登録エラー") }
                     body(classes = "d-flex flex-column min-vh-100") {
                         addGTMBodyScript()
@@ -1087,6 +1095,7 @@ fun Route.configureTopAndAuthRouting(
     // Password reset routes
     get("/forgot-password") {
         call.respondHtml {
+            lang = "ja"
             head { bootstrapHead("パスワードリセット", includeSEO = true) }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()
@@ -1132,6 +1141,7 @@ fun Route.configureTopAndAuthRouting(
         
         if (email.isBlank()) {
             call.respondHtml(HttpStatusCode.BadRequest) {
+                lang = "ja"
                 head { bootstrapHead("エラー") }
                 body(classes = "d-flex flex-column min-vh-100") {
                     addGTMBodyScript()
@@ -1165,6 +1175,7 @@ fun Route.configureTopAndAuthRouting(
         }
         
         call.respondHtml {
+            lang = "ja"
             head { bootstrapHead("メール送信完了") }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()
@@ -1200,6 +1211,7 @@ fun Route.configureTopAndAuthRouting(
         }
         
         call.respondHtml {
+            lang = "ja"
             head { bootstrapHead("新しいパスワード", includeSEO = true) }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()
@@ -1274,6 +1286,7 @@ fun Route.configureTopAndAuthRouting(
         
         if (token.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
             call.respondHtml(HttpStatusCode.BadRequest) {
+                lang = "ja"
                 head { bootstrapHead("エラー") }
                 body(classes = "d-flex flex-column min-vh-100") {
                     addGTMBodyScript()
@@ -1302,6 +1315,7 @@ fun Route.configureTopAndAuthRouting(
         
         if (password != confirmPassword) {
             call.respondHtml(HttpStatusCode.BadRequest) {
+                lang = "ja"
                 head { bootstrapHead("エラー") }
                 body(classes = "d-flex flex-column min-vh-100") {
                     addGTMBodyScript()
@@ -1332,6 +1346,7 @@ fun Route.configureTopAndAuthRouting(
         when (result) {
             is ResetPasswordResult.Success -> {
                 call.respondHtml {
+                    lang = "ja"
                     head { bootstrapHead("パスワード更新完了") }
                     body(classes = "d-flex flex-column min-vh-100") {
                         addGTMBodyScript()
@@ -1358,6 +1373,7 @@ fun Route.configureTopAndAuthRouting(
             }
             is ResetPasswordResult.InvalidToken -> {
                 call.respondHtml(HttpStatusCode.BadRequest) {
+                    lang = "ja"
                     head { bootstrapHead("エラー") }
                     body(classes = "d-flex flex-column min-vh-100") {
                         addGTMBodyScript()
@@ -1384,6 +1400,7 @@ fun Route.configureTopAndAuthRouting(
             }
             is ResetPasswordResult.Failure -> {
                 call.respondHtml(HttpStatusCode.InternalServerError) {
+                    lang = "ja"
                     head { bootstrapHead("エラー") }
                     body(classes = "d-flex flex-column min-vh-100") {
                         addGTMBodyScript()
@@ -1410,6 +1427,7 @@ fun Route.configureTopAndAuthRouting(
             }
             is ResetPasswordResult.WeakPassword -> {
                 call.respondHtml(HttpStatusCode.BadRequest) {
+                    lang = "ja"
                     head { bootstrapHead("パスワード強度エラー") }
                     body(classes = "d-flex flex-column min-vh-100") {
                         addGTMBodyScript()

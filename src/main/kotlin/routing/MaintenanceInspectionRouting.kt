@@ -39,6 +39,7 @@ fun Route.configureMaintenanceInspectionRouting(
                 ?.takeIf { id -> aircraft.any { it.id == id } }
             val aircraftById = aircraft.associateBy { it.id }
             call.respondHtml {
+                lang = "ja"
                 head { bootstrapHead("点検整備記録一覧") }
                 body {
                     addGTMBodyScript()
@@ -205,6 +206,7 @@ fun Route.configureMaintenanceInspectionRouting(
                 return@get
             }
             call.respondHtml {
+                lang = "ja"
                 head { bootstrapHead("点検整備記録編集") }
                 body {
                     addGTMBodyScript()

@@ -36,6 +36,7 @@ fun Route.configureDailyInspectionRouting(
             val pilots = pilotService.getAllByUserId(session.userId)
             val aircraftById = aircraft.associateBy { it.id }
             call.respondHtml {
+                lang = "ja"
                 head { bootstrapHead("日常点検記録一覧") }
                 body {
                     addGTMBodyScript()
@@ -175,6 +176,7 @@ fun Route.configureDailyInspectionRouting(
                 return@get
             }
             call.respondHtml {
+                lang = "ja"
                 head { bootstrapHead("日常点検記録編集") }
                 body {
                     addGTMBodyScript()

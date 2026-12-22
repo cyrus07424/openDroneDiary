@@ -23,6 +23,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
+import kotlinx.html.lang
 import kotlinx.html.FormMethod
 import kotlinx.html.InputType
 import kotlinx.html.a
@@ -103,6 +104,7 @@ fun Route.configureAircraftRouting(
             val maintenance = maintenanceInspectionRecordService.getAllByUserId(session.userId)
             val statuses = FlightHours.statuses(aircraft, logs, maintenance).associateBy { it.aircraft.id }
             call.respondHtml {
+                lang = "ja"
                 head { bootstrapHead("機体台帳") }
                 body(classes = "d-flex flex-column min-vh-100") {
                     addGTMBodyScript()
@@ -201,6 +203,7 @@ fun Route.configureAircraftRouting(
             val carryLogs = logs.filter { since == null || it.flightDate >= since }.sortedBy { it.flightDate }
             val carryInspections = inspections.filter { since == null || it.inspectionDate >= since }.sortedBy { it.inspectionDate }
             call.respondHtml {
+                lang = "ja"
                 head { bootstrapHead("携行用飛行日誌 ${aircraft.registrationSymbol}") }
                 body(classes = "bg-white") {
                     addGTMBodyScript()
@@ -317,6 +320,7 @@ fun Route.configureAircraftRouting(
                 return@get
             }
             call.respondHtml {
+                lang = "ja"
                 head { bootstrapHead("機体編集") }
                 body(classes = "d-flex flex-column min-vh-100") {
                     addGTMBodyScript()

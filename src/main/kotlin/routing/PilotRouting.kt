@@ -118,6 +118,7 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
             }
             val pilots = pilotService.getAllByUserId(session.userId)
             call.respondHtml {
+                lang = "ja"
                 head { 
                     bootstrapHead("パイロット管理")
                 }
@@ -240,6 +241,7 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
                 return@get
             }
             call.respondHtml {
+                lang = "ja"
                 head { 
                     bootstrapHead("パイロット編集")
                 }

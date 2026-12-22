@@ -11,6 +11,7 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
+import kotlinx.html.lang
 import kotlinx.html.a
 import kotlinx.html.body
 import kotlinx.html.br
@@ -62,6 +63,7 @@ fun Route.configureDashboardRouting(
         val aircraftById = aircraft.associateBy { it.id }
 
         call.respondHtml {
+            lang = "ja"
             head { bootstrapHead("ダッシュボード") }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()
