@@ -67,7 +67,7 @@ class EmailService {
         val subject = "OpenDroneDiary へようこそ！"
         
         val htmlContent = """
-        <html>
+        <html lang="ja">
         <body>
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
                 <h1 style="color: #0d6efd;">🛩️ OpenDroneDiary 🚁</h1>
@@ -91,7 +91,7 @@ class EmailService {
         val verifyUrl = "${baseUrl}/verify-email?token=${token}"
         
         val htmlContent = """
-        <html>
+        <html lang="ja">
         <body>
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
                 <h1 style="color: #0d6efd;">🛩️ OpenDroneDiary 🚁</h1>
@@ -116,7 +116,7 @@ class EmailService {
         val resetUrl = "${baseUrl}/reset-password?token=${token}"
         
         val htmlContent = """
-        <html>
+        <html lang="ja">
         <body>
             <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
                 <h1 style="color: #0d6efd;">🛩️ OpenDroneDiary 🚁</h1>

@@ -12,6 +12,7 @@ object ErrorPageHelper {
     
     suspend fun respondWithErrorPage(call: ApplicationCall, statusCode: HttpStatusCode, errorTitle: String, errorMessage: String) {
         call.respondHtml(statusCode) {
+            lang = "ja"
             head {
                 val fullTitle = if (errorTitle.contains("OpenDroneDiary")) errorTitle else "$errorTitle - OpenDroneDiary"
                 title { +fullTitle }

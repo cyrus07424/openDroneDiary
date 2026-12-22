@@ -62,6 +62,7 @@ fun Route.configureDashboardRouting(
         val aircraftById = aircraft.associateBy { it.id }
 
         call.respondHtml {
+            lang = "ja"
             head { bootstrapHead("ダッシュボード") }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()

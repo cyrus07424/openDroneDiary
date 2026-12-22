@@ -256,6 +256,7 @@ fun Route.configureFlightLogRouting(
             val pilotNameOptions = (flightLogs.mapNotNull { it.pilotName?.trim()?.takeIf { name -> name.isNotEmpty() } } +
                 pilots.map { it.name.trim() }).distinct().sorted()
             call.respondHtml {
+                lang = "ja"
                 head { 
                     bootstrapHead("飛行記録一覧")
                     // Add Leaflet CSS and JS for map functionality
@@ -1031,6 +1032,7 @@ fun Route.configureFlightLogRouting(
             }
             val flightLogs = flightLogService.getAllByUserId(session.userId)
             call.respondHtml {
+                lang = "ja"
                 head { 
                     bootstrapHead("飛行記録 - カレンダー表示")
                     // Add FullCalendar CSS and JS
@@ -1151,6 +1153,7 @@ fun Route.configureFlightLogRouting(
             val flightLogs = flightLogService.getAllByUserId(session.userId)
                 .sortedByDescending { it.flightDate } // Sort by date descending
             call.respondHtml {
+                lang = "ja"
                 head { 
                     bootstrapHead("飛行記録 - タイムライン表示")
                     style {
@@ -1397,6 +1400,7 @@ fun Route.configureFlightLogRouting(
                          it.takeoffLatitude != null && it.takeoffLongitude != null &&
                          it.landingLatitude != null && it.landingLongitude != null }
             call.respondHtml {
+                lang = "ja"
                 head { 
                     bootstrapHead("飛行記録 - ヒートマップ表示")
                     // Add Leaflet CSS and JS for heatmap functionality
@@ -1556,6 +1560,7 @@ fun Route.configureFlightLogRouting(
             val pilots = pilotService.getAllByUserId(session.userId)
             val aircraft = aircraftService.getAllByUserId(session.userId)
             call.respondHtml {
+                lang = "ja"
                 head { 
                     bootstrapHead("飛行記録編集")
                     // Add Leaflet CSS and JS for map functionality
