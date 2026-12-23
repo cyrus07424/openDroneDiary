@@ -16,6 +16,9 @@ object ErrorPageHelper {
             head {
                 val fullTitle = if (errorTitle.contains("OpenDroneDiary")) errorTitle else "$errorTitle - OpenDroneDiary"
                 title { +fullTitle }
+                link(rel = "icon", href = "/favicon.ico", type = "image/x-icon") {
+                    attributes["sizes"] = "256x256"
+                }
                 meta(charset = "utf-8")
                 meta(name = "viewport", content = "width=device-width, initial-scale=1")
                 
