@@ -564,6 +564,9 @@ fun BODY.addPasswordStrengthMeter() {
 fun HEAD.bootstrapHead(pageTitle: String, includeSEO: Boolean = false) {
     val fullTitle = if (pageTitle.contains("OpenDroneDiary")) pageTitle else "$pageTitle - OpenDroneDiary"
     title { +fullTitle }
+    link(rel = "icon", href = "/favicon.ico", type = "image/x-icon") {
+        attributes["sizes"] = "256x256"
+    }
     meta(charset = "utf-8")
     meta(name = "viewport", content = "width=device-width, initial-scale=1")
     
@@ -727,6 +730,10 @@ fun Route.configureTopAndAuthRouting(
     slackService: SlackService,
     captchaService: CaptchaService
 ) {
+    get("/favicon.ico") {
+        call.response.headers.append(HttpHeaders.CacheControl, "public, max-age=86400")
+        call.respondBytes(utils.Favicon.iconBytes, utils.Favicon.contentType)
+    }
     get("/") {
         val session = call.sessions.get<UserSession>()
         call.respondHtml {
