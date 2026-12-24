@@ -194,6 +194,33 @@ class FlightDiaryComplianceTest {
     }
 
     @Test
+    fun csvAppendsTotalRowWithSummedFlightTime() {
+        val csv = FlightLogCsvExporter.export(
+            listOf(
+                flight(id = 1, date = "2026-03-01", minutes = "1時間15分"),
+                flight(id = 2, date = "2026-03-02", minutes = "45分"),
+                flight(id = 3, date = "2026-03-03", minutes = "解釈できない値")
+            ),
+            emptyMap()
+        )
+        val lines = csv.trim().lines()
+        assertEquals(5, lines.size)
+        val totalCells = lines.last().split(",")
+        assertEquals("合計（3件）", totalCells[0])
+        assertEquals("2時間", totalCells[FlightLogCsvExporter.headers.indexOf("飛行時間")])
+        // 合計行の他の列は空であること
+        assertTrue(totalCells.withIndex().all { (index, cell) ->
+            index == 0 || index == FlightLogCsvExporter.headers.indexOf("飛行時間") || cell.isEmpty()
+        })
+    }
+
+    @Test
+    fun csvHasNoTotalRowWhenEmpty() {
+        val csv = FlightLogCsvExporter.export(emptyList(), emptyMap())
+        assertTrue(!csv.contains("合計"))
+    }
+
+    @Test
     fun csvIncludesWeatherColumnsAtEnd() {
         val log = FlightLog(
             id = 1,

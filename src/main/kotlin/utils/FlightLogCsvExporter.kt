@@ -79,7 +79,27 @@ object FlightLogCsvExporter {
             ).joinToString(",") { csvCell(it) }
         }
         val headerLine = headers.joinToString(",") { csvCell(it) }
-        return "\uFEFF$headerLine\n$body\n"
+        val totalLine = totalRow(logs)
+        return if (totalLine != null) {
+            "\uFEFF$headerLine\n$body\n$totalLine\n"
+        } else {
+            "\uFEFF$headerLine\n$body\n"
+        }
+    }
+
+    /**
+     * 末尾の合計行。先頭列に「合計（N件）」と記し、「飛行時間」列に各行の飛行時間の合計を置く。
+     * 飛行時間が解釈できない行は合計から除く。記録が0件の場合は合計行を出さない。
+     */
+    private fun totalRow(logs: List<FlightLog>): String? {
+        if (logs.isEmpty()) return null
+        val totalMinutes = logs.sumOf { log ->
+            FlightTimeCalculator.durationToMinutes(log.totalFlightTime ?: log.flightDuration) ?: 0
+        }
+        val cells = MutableList<String?>(headers.size) { null }
+        cells[0] = "合計（${logs.size}件）"
+        cells[headers.indexOf("飛行時間")] = FlightTimeCalculator.formatMinutes(totalMinutes)
+        return cells.joinToString(",") { csvCell(it) }
     }
 
     fun csvCell(value: String?): String {
