@@ -171,6 +171,9 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
                                                                 td { +(pilot.skillCertificateNumber ?: "—") }
                                                                 td { +utils.DateTimeDisplay.formatUtcToJst(pilot.createdAt, "不明") }
                                                                 td(classes = "text-center") {
+                                                                    val encodedPilotName = java.net.URLEncoder.encode(pilot.name, Charsets.UTF_8)
+                                                                    a(href = "/flightlogs/ui?pilotName=$encodedPilotName", classes = "btn btn-sm btn-outline-secondary me-2") { +"飛行記録" }
+                                                                    a(href = "/flightlogs/export.csv?pilotName=$encodedPilotName", classes = "btn btn-sm btn-outline-success me-2") { +"飛行記録CSV" }
                                                                     a(href = "/pilots/ui/${pilot.id}", classes = "btn btn-sm btn-outline-primary me-2") { +"編集" }
                                                                     form(action = "/pilots/ui/${pilot.id}", method = FormMethod.post, classes = "d-inline") {
                                                                         hiddenInput { name = "_method"; value = "delete" }
@@ -286,6 +289,12 @@ fun Route.configurePilotRouting(pilotService: PilotService) {
                                             div(classes = "d-grid gap-2 d-md-block") {
                                                 submitInput(classes = "btn btn-primary") { value = "更新" }
                                             }
+                                        }
+                                        hr()
+                                        div(classes = "mb-3") {
+                                            val encodedPilotName = java.net.URLEncoder.encode(pilot.name, Charsets.UTF_8)
+                                            a(href = "/flightlogs/ui?pilotName=$encodedPilotName", classes = "btn btn-outline-secondary me-2") { +"この操縦者の飛行記録" }
+                                            a(href = "/flightlogs/export.csv?pilotName=$encodedPilotName", classes = "btn btn-outline-success") { +"この操縦者の飛行記録CSV" }
                                         }
                                         hr()
                                         form(action = "/pilots/ui/${pilot.id}", method = FormMethod.post) {
