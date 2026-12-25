@@ -109,6 +109,27 @@ class FlightLogFilterTest {
     }
 
     @Test
+    fun filtersByPilotIdTakingPrecedenceOverName() {
+        val idLogs = listOf(
+            FlightLog(id = 11, flightDate = "2026-01-05", pilotName = "改名後の氏名", pilotId = 7, userId = 1),
+            FlightLog(id = 12, flightDate = "2026-01-06", pilotName = "改名後の氏名", pilotId = 8, userId = 1),
+            FlightLog(id = 13, flightDate = "2026-01-07", pilotName = "改名後の氏名", pilotId = null, userId = 1)
+        )
+        // 同名でも pilotId が異なる記録や pilotId なしの記録は含まれない
+        assertEquals(
+            listOf(11),
+            FlightLogFilter.filter(idLogs, FlightLogFilterCriteria(pilotId = 7)).map { it.id }
+        )
+        // pilotId があれば pilotName より優先される（改名後も過去の記録を拾える）
+        assertEquals(
+            listOf(11),
+            FlightLogFilter.filter(idLogs, FlightLogFilterCriteria(pilotId = 7, pilotName = "存在しない氏名")).map { it.id }
+        )
+        assertTrue(FlightLogFilterCriteria(pilotId = 7).isActive)
+        assertTrue(FlightLogFilterCriteria(pilotId = 7).toQueryString().contains("pilotId=7"))
+    }
+
+    @Test
     fun queryStringCarriesFilterCriteria() {
         val criteria = FlightLogFilterCriteria(pilotName = "山田太郎", aircraftId = 10, sort = FlightLogSort.DATE_ASC)
         val query = criteria.toQueryString()

@@ -42,6 +42,7 @@ fun Route.configureFlightLogRouting(
                 keyword = call.request.queryParameters["keyword"],
                 aircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull(),
                 pilotName = call.request.queryParameters["pilotName"],
+                pilotId = call.request.queryParameters["pilotId"]?.toIntOrNull(),
                 sort = utils.FlightLogSort.fromParam(call.request.queryParameters["sort"])
             )
             val filteredLogs = utils.FlightLogFilter.filter(logs, filterCriteria)
@@ -250,6 +251,7 @@ fun Route.configureFlightLogRouting(
                 keyword = call.request.queryParameters["keyword"],
                 aircraftId = call.request.queryParameters["aircraftId"]?.toIntOrNull(),
                 pilotName = call.request.queryParameters["pilotName"],
+                pilotId = call.request.queryParameters["pilotId"]?.toIntOrNull(),
                 sort = utils.FlightLogSort.fromParam(call.request.queryParameters["sort"])
             )
             val filteredFlightLogs = utils.FlightLogFilter.filter(flightLogs, filterCriteria)

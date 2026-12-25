@@ -24,11 +24,12 @@ data class FlightLogFilterCriteria(
     val keyword: String? = null,
     val aircraftId: Int? = null,
     val pilotName: String? = null,
+    val pilotId: Int? = null,
     val sort: FlightLogSort? = null
 ) {
     val isActive: Boolean
         get() = !fromDate.isNullOrBlank() || !toDate.isNullOrBlank() ||
-            !keyword.isNullOrBlank() || aircraftId != null || !pilotName.isNullOrBlank() || sort != null
+            !keyword.isNullOrBlank() || aircraftId != null || !pilotName.isNullOrBlank() || pilotId != null || sort != null
 
     /** CSV出力へ絞り込み条件を引き継ぐためのクエリ文字列（条件がなければ空文字）。 */
     fun toQueryString(): String {
@@ -37,6 +38,7 @@ data class FlightLogFilterCriteria(
         toDate?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "toDate" to it }
         keyword?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "keyword" to it }
         aircraftId?.let { params += "aircraftId" to it.toString() }
+        pilotId?.let { params += "pilotId" to it.toString() }
         pilotName?.trim()?.takeIf { it.isNotEmpty() }?.let { params += "pilotName" to it }
         sort?.let {
             params += "sort" to when (it) {
@@ -64,7 +66,9 @@ object FlightLogFilter {
             (from == null || log.flightDate >= from) &&
                 (to == null || log.flightDate <= to) &&
                 (criteria.aircraftId == null || log.aircraftId == criteria.aircraftId) &&
-                (pilot == null || log.pilotName?.trim()?.lowercase() == pilot) &&
+                // pilotId が指定された場合は ID で判定し、氏名の表記ゆれ・改名・同名の影響を受けない（pilotName より優先）
+                (if (criteria.pilotId != null) log.pilotId == criteria.pilotId
+                 else pilot == null || log.pilotName?.trim()?.lowercase() == pilot) &&
                 (keyword == null || listOfNotNull(
                     log.takeoffLocation,
                     log.landingLocation,
