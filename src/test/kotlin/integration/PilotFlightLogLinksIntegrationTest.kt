@@ -55,9 +55,8 @@ class PilotFlightLogLinksIntegrationTest {
             return response.bodyAsText()
         }
 
-        val encoded = java.net.URLEncoder.encode(pilot.name, Charsets.UTF_8)
-        val expectedListLink = "/flightlogs/ui?pilotName=$encoded"
-        val expectedCsvLink = "/flightlogs/export.csv?pilotName=$encoded"
+        val expectedListLink = "/flightlogs/ui?pilotId=${pilot.id}"
+        val expectedCsvLink = "/flightlogs/export.csv?pilotId=${pilot.id}"
 
         val list = fetch("/pilots/ui")
         assertTrue(list.contains(expectedListLink), "パイロット一覧に操縦者で絞り込んだ飛行記録へのリンクがあること")
