@@ -5,7 +5,14 @@ import com.opendronediary.service.AircraftService
 import com.opendronediary.service.DailyInspectionRecordService
 import com.opendronediary.service.FlightLogService
 import com.opendronediary.service.MaintenanceInspectionRecordService
+import com.opendronediary.service.PilotService
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.server.html.respondHtml
+import io.ktor.server.response.header
+import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
@@ -41,8 +48,34 @@ fun Route.configureDashboardRouting(
     aircraftService: AircraftService,
     flightLogService: FlightLogService,
     dailyInspectionRecordService: DailyInspectionRecordService,
-    maintenanceInspectionRecordService: MaintenanceInspectionRecordService
+    maintenanceInspectionRecordService: MaintenanceInspectionRecordService,
+    pilotService: PilotService
 ) {
+    // 全データの一括エクスポート（バックアップ用、自分のデータのみ）
+    get("/export/all.zip") {
+        val session = call.sessions.get<UserSession>()
+        if (session == null) {
+            call.respond(HttpStatusCode.Unauthorized)
+            return@get
+        }
+        val aircraft = aircraftService.getAllByUserId(session.userId)
+        val aircraftById = aircraft.associateBy { it.id }
+        val files = linkedMapOf(
+            "aircraft.csv" to utils.AircraftCsvExporter.export(aircraft),
+            "pilots.csv" to utils.PilotCsvExporter.export(pilotService.getAllByUserId(session.userId)),
+            "flight-records.csv" to utils.FlightLogCsvExporter.export(
+                flightLogService.getAllByUserId(session.userId), aircraftById
+            ),
+            "daily-inspections.csv" to utils.DailyInspectionCsvExporter.export(
+                dailyInspectionRecordService.getAllByUserId(session.userId), aircraftById
+            ),
+            "maintenance-inspections.csv" to utils.MaintenanceInspectionCsvExporter.export(
+                maintenanceInspectionRecordService.getAllByUserId(session.userId), aircraftById
+            )
+        )
+        call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"open-drone-diary-export.zip\"")
+        call.respondBytes(utils.AllDataExporter.zip(files), ContentType("application", "zip"))
+    }
     get("/dashboard") {
         val session = call.sessions.get<UserSession>()
         if (session == null) {
@@ -75,7 +108,8 @@ fun Route.configureDashboardRouting(
                         }
                         div(classes = "d-flex flex-wrap gap-2") {
                             a(href = "/", classes = "btn btn-outline-secondary btn-sm me-2") { +"トップ" }
-                            a(href = "/flightlogs/export.csv", classes = "btn btn-outline-success btn-sm") { +"飛行記録CSV" }
+                            a(href = "/flightlogs/export.csv", classes = "btn btn-outline-success btn-sm me-2") { +"飛行記録CSV" }
+                            a(href = "/export/all.zip", classes = "btn btn-outline-success btn-sm") { +"全データZIP" }
                         }
                     }
                     div(classes = "alert alert-success border-0 mb-4") {

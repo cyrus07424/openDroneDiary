@@ -44,7 +44,7 @@ fun Application.configureRouting() {
     
     routing {
         configureTopAndAuthRouting(userService, emailService, slackService, captchaService)
-        configureDashboardRouting(aircraftService, flightLogService, dailyInspectionRecordService, maintenanceInspectionRecordService)
+        configureDashboardRouting(aircraftService, flightLogService, dailyInspectionRecordService, maintenanceInspectionRecordService, pilotService)
         configureAircraftRouting(aircraftService, flightLogService, dailyInspectionRecordService, maintenanceInspectionRecordService)
         configureFlightLogRouting(flightLogService, slackService, pilotService, aircraftService)
         configureDailyInspectionRouting(dailyInspectionRecordService, slackService, aircraftService, flightLogService, pilotService)
