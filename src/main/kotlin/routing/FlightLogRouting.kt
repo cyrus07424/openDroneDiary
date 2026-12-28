@@ -2101,6 +2101,8 @@ fun Route.configureFlightLogRouting(
                     temperature = null,
                     continuousFlight = false,
                     powerOffMinutes = null,
+                    // 連続飛行の正味飛行時間を引き継ぐと通常の飛行として誤って積算されるため、時刻から再計算させる
+                    totalFlightTime = null,
                     cumulativeFlightMinutes = null,
                     createdAt = null,
                     updatedAt = null

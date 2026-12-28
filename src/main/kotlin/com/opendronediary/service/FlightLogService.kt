@@ -21,7 +21,21 @@ class FlightLogService(
     }
     
     fun update(id: Int, flightLog: FlightLog, userId: Int): Boolean {
-        val enhancedFlightLog = enhanceFlightLogWithCalculations(flightLog)
+        // 編集フォームは保存済みの飛行時間を初期表示するため、連続飛行の記録で
+        // 飛行時間欄が変更されていない場合は「手入力」とみなさず、時刻と電源停止時間から再計算する。
+        // 飛行時間欄を別の値に書き換えた場合は手入力として優先する。
+        val existing = repository.getByIdAndUserId(id, userId)
+        val adjusted = if (
+            flightLog.continuousFlight &&
+            existing != null && existing.continuousFlight &&
+            !flightLog.totalFlightTime.isNullOrEmpty() &&
+            flightLog.totalFlightTime == existing.totalFlightTime
+        ) {
+            flightLog.copy(totalFlightTime = null)
+        } else {
+            flightLog
+        }
+        val enhancedFlightLog = enhanceFlightLogWithCalculations(adjusted)
         return repository.update(id, enhancedFlightLog, userId)
     }
     

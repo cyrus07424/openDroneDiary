@@ -83,6 +83,57 @@ class FlightLogContinuousFlightIntegrationTest {
     }
 
     @Test
+    fun `editing a continuous flight recalculates net time when total is unchanged`() = testApplication {
+        val stamp = System.nanoTime()
+        val user = UserRepository().add(
+            User(0, "cont3_$stamp", "hashed", "cont3_$stamp@example.com")
+        )
+        application {
+            module()
+            routing {
+                get("/test-cont3-session") {
+                    call.sessions.set(UserSession(user.id, user.username))
+                    call.respondText("ok")
+                }
+            }
+        }
+        val client = createClient { followRedirects = false }
+        val cookie = client.get("/test-cont3-session").headers[HttpHeaders.SetCookie]
+            ?.substringBefore(";") ?: error("セッションCookieが設定されませんでした")
+
+        client.submitForm(url = "/flightlogs/ui", formParameters = parameters {
+            append("flightDate", "2026-12-28")
+            append("pilotNameText", "操縦者")
+            append("takeoffTime", "10:00")
+            append("landingTime", "11:00")
+            append("continuousFlight", "1")
+            append("powerOffMinutes", "10")
+        }) {
+            headers.append(HttpHeaders.Cookie, cookie)
+        }
+        val saved = FlightLogRepository().getAllByUserId(user.id).single()
+        assertEquals("50分", saved.totalFlightTime)
+
+        // 編集フォームの初期表示（保存済みの飛行時間）をそのまま送り、電源停止時間だけ変更する
+        val updated = client.submitForm(url = "/flightlogs/ui/${saved.id}", formParameters = parameters {
+            append("_method", "put")
+            append("flightDate", "2026-12-28")
+            append("pilotNameText", "操縦者")
+            append("takeoffTime", "10:00")
+            append("landingTime", "11:00")
+            append("totalFlightTime", "50分")
+            append("continuousFlight", "1")
+            append("powerOffMinutes", "20")
+        }) {
+            headers.append(HttpHeaders.Cookie, cookie)
+        }
+        assertEquals(HttpStatusCode.Found, updated.status)
+        val after = FlightLogRepository().getByIdAndUserId(saved.id, user.id)!!
+        assertEquals(20, after.powerOffMinutes)
+        assertEquals("40分", after.totalFlightTime)
+    }
+
+    @Test
     fun `power off minutes are not kept without continuous flight flag`() = testApplication {
         val stamp = System.nanoTime()
         val user = UserRepository().add(
