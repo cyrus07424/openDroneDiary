@@ -26,6 +26,8 @@ data class FlightLog(
     val windDirection: String? = null, // 風向（例: 北東）
     val windSpeed: String? = null, // 風速（m/s、自由記入）
     val temperature: String? = null, // 気温（℃、自由記入）
+    val continuousFlight: Boolean = false, // バッテリー交換等の電源停止を挟んだ連続飛行を1飛行として記録するか
+    val powerOffMinutes: Int? = null, // 連続飛行の間の電源停止時間（分）。正味飛行時間の計算に使う
     val totalFlightTime: String? = null, // 総飛行時間
     // Coordinate and input type fields
     val takeoffInputType: String = "text", // 離陸場所入力種別 (text or coordinates)

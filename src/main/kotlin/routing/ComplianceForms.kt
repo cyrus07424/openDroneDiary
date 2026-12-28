@@ -17,6 +17,7 @@ import kotlinx.html.div
 import kotlinx.html.h5
 import kotlinx.html.id
 import kotlinx.html.label
+import kotlinx.html.numberInput
 import kotlinx.html.option
 import kotlinx.html.p
 import kotlinx.html.radioInput
@@ -176,6 +177,55 @@ fun FlowContent.weatherFields(log: FlightLog?) {
                 value = log?.temperature ?: ""
                 placeholder = "例: 18"
                 attributes["maxlength"] = "20"
+            }
+        }
+    }
+}
+
+/** 連続飛行（バッテリー交換等の電源停止を挟んだ1飛行）をフォーム値から取り込む。 */
+fun FlightLog.bindContinuousFlight(params: Parameters): FlightLog = copy(
+    continuousFlight = params["continuousFlight"] != null,
+    powerOffMinutes = params["powerOffMinutes"]?.toIntOrNull()?.coerceIn(0, 24 * 60)
+)
+
+/**
+ * 連続飛行の入力欄（作成・編集フォーム共通）。
+ * チェックした場合、飛行時間は離陸〜着陸の時刻差から電源停止時間を差し引いた正味飛行時間になる。
+ */
+fun FlowContent.continuousFlightFields(log: FlightLog?) {
+    div(classes = "row") {
+        div(classes = "col-md-6 mb-3") {
+            div(classes = "form-check") {
+                checkBoxInput(classes = "form-check-input") {
+                    name = "continuousFlight"
+                    value = "1"
+                    id = "continuousFlight"
+                    checked = log?.continuousFlight == true
+                }
+                label(classes = "form-check-label") {
+                    htmlFor = "continuousFlight"
+                    +"バッテリー交換等の電源停止を挟んだ連続飛行（1飛行として記録）"
+                }
+            }
+            div(classes = "form-text") {
+                +"単一の飛行エリア内で同一の飛行内容を連続して行う場合に、最初の離陸から最後の着陸までを1行で記録できます。"
+            }
+        }
+        div(classes = "col-md-4 mb-3") {
+            label(classes = "form-label") {
+                htmlFor = "powerOffMinutes"
+                +"電源停止時間 分（任意）"
+            }
+            numberInput(classes = "form-control") {
+                name = "powerOffMinutes"
+                id = "powerOffMinutes"
+                value = log?.powerOffMinutes?.toString() ?: ""
+                placeholder = "例: 10"
+                min = "0"
+                max = "1440"
+            }
+            div(classes = "form-text") {
+                +"入力すると、飛行時間は時刻差からこの時間を差し引いた正味飛行時間で記録されます（飛行時間を手入力した場合はそちらが優先されます）。"
             }
         }
     }

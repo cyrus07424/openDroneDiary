@@ -76,6 +76,30 @@ class FlightTimeCalculatorTest {
     }
 
     @Test
+    fun testNetFlightDurationSubtractsPowerOffMinutes() {
+        // 10:00-11:00 = 60分、電源停止10分を差し引いて正味50分
+        assertEquals("50分", FlightTimeCalculator.netFlightDuration("10:00", "11:00", 10))
+        // 電源停止なしは時刻差そのもの
+        assertEquals("1時間", FlightTimeCalculator.netFlightDuration("10:00", "11:00", null))
+        assertEquals("1時間", FlightTimeCalculator.netFlightDuration("10:00", "11:00", 0))
+        // 日をまたぐ飛行でも差し引ける
+        assertEquals("1時間50分", FlightTimeCalculator.netFlightDuration("23:30", "01:30", 10))
+        // 電源停止が時刻差以上でも負にならない
+        assertEquals("0分", FlightTimeCalculator.netFlightDuration("10:00", "10:30", 45))
+        // 時刻が計算できない場合は null
+        assertNull(FlightTimeCalculator.netFlightDuration(null, "11:00", 10))
+        assertNull(FlightTimeCalculator.netFlightDuration("10:00", null, 10))
+    }
+
+    @Test
+    fun testContinuousFlightNote() {
+        assertEquals("連続飛行（電源停止 10分を含む）", FlightTimeCalculator.continuousFlightNote(true, 10))
+        assertEquals("連続飛行", FlightTimeCalculator.continuousFlightNote(true, null))
+        assertEquals("連続飛行", FlightTimeCalculator.continuousFlightNote(true, 0))
+        assertNull(FlightTimeCalculator.continuousFlightNote(false, 10))
+    }
+
+    @Test
     fun testIsValidTimeFormat() {
         // Valid formats
         assertTrue(FlightTimeCalculator.isValidTimeFormat("10:30"))

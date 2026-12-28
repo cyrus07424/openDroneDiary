@@ -234,8 +234,8 @@ class FlightDiaryComplianceTest {
         )
         val csv = FlightLogCsvExporter.export(listOf(log), emptyMap())
         val lines = csv.trim().lines()
-        assertTrue(lines[0].endsWith("天候,風向,風速,気温"))
-        assertTrue(lines[1].endsWith("晴れ,北東,3.5,18"))
+        assertTrue(lines[0].endsWith("天候,風向,風速,気温,連続飛行,電源停止時間（分）"))
+        assertTrue(lines[1].endsWith("晴れ,北東,3.5,18,,"))
     }
 
     private fun flight(

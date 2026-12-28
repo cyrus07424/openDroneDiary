@@ -48,6 +48,27 @@ object FlightTimeCalculator {
     }
     
     /**
+     * 正味飛行時間。離陸〜着陸の時刻差から電源停止時間（分）を差し引く。
+     * 電源停止時間が時刻差以上でも負にはせず0分とする。計算できない場合は null。
+     */
+    fun netFlightDuration(takeoffTime: String?, landingTime: String?, powerOffMinutes: Int?): String? {
+        val gross = calculateFlightDuration(takeoffTime, landingTime) ?: return null
+        val grossMinutes = durationToMinutes(gross) ?: return null
+        val off = (powerOffMinutes ?: 0).coerceAtLeast(0)
+        return formatMinutes((grossMinutes - off).coerceAtLeast(0))
+    }
+
+    /** 連続飛行の注記文。連続飛行でない場合は null。 */
+    fun continuousFlightNote(continuousFlight: Boolean, powerOffMinutes: Int?): String? {
+        if (!continuousFlight) return null
+        return if (powerOffMinutes != null && powerOffMinutes > 0) {
+            "連続飛行（電源停止 ${powerOffMinutes}分を含む）"
+        } else {
+            "連続飛行"
+        }
+    }
+
+    /**
      * 着陸時刻が離陸時刻より前であれば、日をまたいだ飛行（着陸は翌日）とみなす。
      * 飛行時間の計算（calculateFlightDuration）と同じ判定を使う。
      */
