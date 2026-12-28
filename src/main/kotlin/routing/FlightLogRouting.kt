@@ -151,7 +151,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params))
+                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params).bindContinuousFlight(params))
                 
                 // Send Slack notification for flight log creation
                 try {
@@ -461,10 +461,15 @@ fun Route.configureFlightLogRouting(
                                                                     }
                                                                     +time
                                                                 }
-                                                                td { 
+                                                                td {
                                                                     // Use total flight time if available, fallback to flight duration
                                                                     val duration = flightLog.totalFlightTime ?: flightLog.flightDuration ?: "未設定"
                                                                     +duration
+                                                                    val continuousNote = FlightTimeCalculator.continuousFlightNote(flightLog.continuousFlight, flightLog.powerOffMinutes)
+                                                                    if (continuousNote != null) {
+                                                                        br()
+                                                                        small(classes = "text-muted") { +continuousNote }
+                                                                    }
                                                                 }
                                                                 td {
                                                                     +flightLog.pilotName
@@ -595,6 +600,7 @@ fun Route.configureFlightLogRouting(
                                             flightComplianceFields(aircraft, null)
                                             prohibitedAreaActFields(null)
                                             weatherFields(null)
+                                            continuousFlightFields(null)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
@@ -1316,6 +1322,10 @@ fun Route.configureFlightLogRouting(
                                                                         }
                                                                     }
                                                                 }
+                                                                val detailContinuousNote = FlightTimeCalculator.continuousFlightNote(flightLog.continuousFlight, flightLog.powerOffMinutes)
+                                                                if (detailContinuousNote != null) {
+                                                                    p(classes = "mb-2 text-muted") { +detailContinuousNote }
+                                                                }
                                                                 
                                                                 div(classes = "row mt-3") {
                                                                     div(classes = "col-md-6") {
@@ -1695,6 +1705,7 @@ fun Route.configureFlightLogRouting(
                                             flightComplianceFields(aircraft, flightLog)
                                             prohibitedAreaActFields(flightLog)
                                             weatherFields(flightLog)
+                                            continuousFlightFields(flightLog)
                                             // Enhanced location input section
                                             div(classes = "row") {
                                                 div(classes = "col-12 mb-4") {
@@ -2088,6 +2099,8 @@ fun Route.configureFlightLogRouting(
                     windDirection = null,
                     windSpeed = null,
                     temperature = null,
+                    continuousFlight = false,
+                    powerOffMinutes = null,
                     cumulativeFlightMinutes = null,
                     createdAt = null,
                     updatedAt = null
@@ -2177,7 +2190,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                        ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params), session.userId)
+                        ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params).bindContinuousFlight(params), session.userId)
                         if (updated) {
                             call.respondRedirect("/flightlogs/ui?success=saved")
                         } else {
@@ -2276,7 +2289,7 @@ fun Route.configureFlightLogRouting(
                     takeoffLongitude = takeoffLongitude,
                     landingLatitude = landingLatitude,
                     landingLongitude = landingLongitude
-                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params))
+                ).bindFlightCompliance(params, pilotService, session.userId).bindIssueDetails(params).bindWeatherDetails(params).bindContinuousFlight(params))
                 call.respondRedirect("/flightlogs/ui?success=saved")
             } else {
                 val flightLog = call.receive<FlightLog>()

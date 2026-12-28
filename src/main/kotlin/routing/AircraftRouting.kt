@@ -283,6 +283,10 @@ fun Route.configureAircraftRouting(
                                     p(classes = "mb-1") {
                                         +"飛行時間 ${log.totalFlightTime ?: log.flightDuration ?: "—"} / 製造後 ${log.cumulativeFlightMinutes?.let { FlightTimeCalculator.formatMinutes(it) } ?: "—"}"
                                     }
+                                    val carryContinuousNote = FlightTimeCalculator.continuousFlightNote(log.continuousFlight, log.powerOffMinutes)
+                                    if (carryContinuousNote != null) {
+                                        p(classes = "mb-1") { +carryContinuousNote }
+                                    }
                                     p(classes = "mb-1") { +"空域・方法: ${SpecificFlightCatalog.format(log.specificFlight).ifBlank { "—" }}" }
                                     val carryWeather = listOfNotNull(
                                         log.weather?.let { "天候: $it" },
