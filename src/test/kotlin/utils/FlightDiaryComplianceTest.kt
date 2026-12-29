@@ -234,8 +234,30 @@ class FlightDiaryComplianceTest {
         )
         val csv = FlightLogCsvExporter.export(listOf(log), emptyMap())
         val lines = csv.trim().lines()
-        assertTrue(lines[0].endsWith("天候,風向,風速,気温,連続飛行,電源停止時間（分）"))
-        assertTrue(lines[1].endsWith("晴れ,北東,3.5,18,,"))
+        assertTrue(lines[0].contains("天候,風向,風速,気温,連続飛行,電源停止時間（分）,"))
+        assertTrue(lines[1].contains("晴れ,北東,3.5,18,,"))
+    }
+
+    @Test
+    fun csvIncludesCoordinatesAndIssueDetailsAtEnd() {
+        val log = FlightLog(
+            id = 1,
+            flightDate = "2026-03-01",
+            pilotName = "山田",
+            userId = 1,
+            takeoffLatitude = java.math.BigDecimal("35.681200"),
+            takeoffLongitude = java.math.BigDecimal("139.767100"),
+            landingLatitude = java.math.BigDecimal("35.690000"),
+            landingLongitude = java.math.BigDecimal("139.770000"),
+            issuesAndResponses = "モーター異音のため交換",
+            issueOccurredDate = "2026-03-01",
+            issueResolvedDate = "2026-03-02",
+            issueConfirmer = "佐藤"
+        )
+        val csv = FlightLogCsvExporter.export(listOf(log), emptyMap())
+        val lines = csv.trim().lines()
+        assertTrue(lines[0].endsWith("離陸場所緯度,離陸場所経度,着陸場所緯度,着陸場所経度,不具合発生年月日,不具合処置年月日,不具合確認者氏名"))
+        assertTrue(lines[1].endsWith("35.681200,139.767100,35.690000,139.770000,2026-03-01,2026-03-02,佐藤"))
     }
 
     private fun flight(

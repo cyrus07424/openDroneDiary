@@ -38,7 +38,14 @@ object FlightLogCsvExporter {
         "風速",
         "気温",
         "連続飛行",
-        "電源停止時間（分）"
+        "電源停止時間（分）",
+        "離陸場所緯度",
+        "離陸場所経度",
+        "着陸場所緯度",
+        "着陸場所経度",
+        "不具合発生年月日",
+        "不具合処置年月日",
+        "不具合確認者氏名"
     )
 
     fun export(logs: List<FlightLog>, aircraftById: Map<Int, Aircraft>): String {
@@ -79,7 +86,14 @@ object FlightLogCsvExporter {
                 log.windSpeed,
                 log.temperature,
                 if (log.continuousFlight) "該当" else null,
-                log.powerOffMinutes?.toString()
+                log.powerOffMinutes?.toString(),
+                log.takeoffLatitude?.toPlainString(),
+                log.takeoffLongitude?.toPlainString(),
+                log.landingLatitude?.toPlainString(),
+                log.landingLongitude?.toPlainString(),
+                log.issueOccurredDate,
+                log.issueResolvedDate,
+                log.issueConfirmer
             ).joinToString(",") { csvCell(it) }
         }
         val headerLine = headers.joinToString(",") { csvCell(it) }
