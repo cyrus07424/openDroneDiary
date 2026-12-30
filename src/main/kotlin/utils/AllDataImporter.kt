@@ -435,13 +435,13 @@ object AllDataImporter {
             val parsed = parseMaintenanceInspections(csv)
             errors += parsed.errors
             val known = maintenanceInspectionRecordService.getAllByUserId(userId)
-                .map { listOf(it.inspectionDate, it.inspectorName, it.aircraftId, it.content ?: it.contentAndReason) }
+                .map { listOf(it.inspectionDate, it.inspectorName, it.aircraftId, it.contentAndReason) }
                 .toMutableSet()
             for ((row, item) in parsed.rows) {
                 val (ok, aircraftId) = resolveAircraft(MAINTENANCE_INSPECTIONS_FILE, row, item.registrationSymbol)
                 if (!ok) continue
                 val record = item.record
-                if (!known.add(listOf(record.inspectionDate, record.inspectorName, aircraftId, record.content))) {
+                if (!known.add(listOf(record.inspectionDate, record.inspectorName, aircraftId, record.contentAndReason))) {
                     counts.getValue("点検整備").skipped++
                 } else {
                     maintenanceInspectionRecordService.add(record.copy(userId = userId, aircraftId = aircraftId))

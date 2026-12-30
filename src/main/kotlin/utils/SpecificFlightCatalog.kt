@@ -36,7 +36,8 @@ object SpecificFlightCatalog {
         val known = codes.map { it.trim() }.filter { it in byCode }.distinct()
         if (known.isEmpty()) return null
         val specific = known.filter { it != "none" }
-        val normalized = if (specific.isNotEmpty()) specific else listOf("none")
+        // 保存順はカタログの並びにそろえる
+        val normalized = if (specific.isNotEmpty()) all.map { it.code }.filter { it in specific } else listOf("none")
         return normalized.joinToString(",")
     }
 
