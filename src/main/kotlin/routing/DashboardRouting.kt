@@ -10,12 +10,23 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.html.respondHtml
+import io.ktor.http.content.PartData
+import io.ktor.http.content.forEachPart
+import io.ktor.server.request.receiveMultipart
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.utils.io.readRemaining
+import kotlinx.io.readByteArray
+import kotlinx.html.FormEncType
+import kotlinx.html.FormMethod
+import kotlinx.html.fileInput
+import kotlinx.html.form
+import kotlinx.html.submitInput
 import io.ktor.server.sessions.get
 import io.ktor.server.sessions.sessions
 import kotlinx.html.lang
@@ -76,6 +87,93 @@ fun Route.configureDashboardRouting(
         call.response.header(HttpHeaders.ContentDisposition, "attachment; filename=\"open-drone-diary-export.zip\"")
         call.respondBytes(utils.AllDataExporter.zip(files), ContentType("application", "zip"))
     }
+    // 全データの一括インポート（復元用、エクスポートしたZIPを自分のデータとして取り込む）
+    post("/import/all.zip") {
+        val session = call.sessions.get<UserSession>()
+        if (session == null) {
+            call.respond(HttpStatusCode.Unauthorized)
+            return@post
+        }
+        var zipBytes: ByteArray? = null
+        call.receiveMultipart().forEachPart { part ->
+            if (part is PartData.FileItem && part.name == "file" && zipBytes == null) {
+                zipBytes = part.provider().readRemaining().readByteArray()
+            }
+            part.dispose()
+        }
+        val files = zipBytes?.let { utils.AllDataImporter.readZip(it) }.orEmpty()
+        if (files.isEmpty()) {
+            call.respondHtml(HttpStatusCode.BadRequest) {
+                lang = "ja"
+                head { bootstrapHead("インポートエラー") }
+                body(classes = "d-flex flex-column min-vh-100") {
+                    div(classes = "container mt-4 mb-5") {
+                        h1(classes = "h3 mb-3") { +"インポートできません" }
+                        div(classes = "alert alert-danger") {
+                            +"ZIPファイルではないか、取り込めるCSVが含まれていません。エクスポートした「全データZIP」を指定してください。"
+                        }
+                        a(href = "/dashboard", classes = "btn btn-outline-secondary") { +"ダッシュボードへ戻る" }
+                    }
+                }
+            }
+            return@post
+        }
+        val summary = utils.AllDataImporter.importAll(
+            session.userId, files, aircraftService, pilotService,
+            flightLogService, dailyInspectionRecordService, maintenanceInspectionRecordService
+        )
+        call.respondHtml {
+            lang = "ja"
+            head { bootstrapHead("インポート結果") }
+            body(classes = "d-flex flex-column min-vh-100") {
+                div(classes = "container mt-4 mb-5") {
+                    h1(classes = "h3 mb-3") { +"インポート結果" }
+                    table(classes = "table table-sm w-auto") {
+                        thead {
+                            tr {
+                                th { +"種別" }
+                                th { +"取り込み件数" }
+                                th { +"スキップ件数" }
+                            }
+                        }
+                        tbody {
+                            summary.counts.forEach { (kind, count) ->
+                                tr {
+                                    td { +kind }
+                                    td { +"${count.imported}件" }
+                                    td { +"${count.skipped}件" }
+                                }
+                            }
+                        }
+                    }
+                    h2(classes = "h5 mt-4") { +"エラー（${summary.errors.size}件）" }
+                    if (summary.errors.isEmpty()) {
+                        p { +"エラーはありません。" }
+                    } else {
+                        table(classes = "table table-sm") {
+                            thead {
+                                tr {
+                                    th { +"ファイル" }
+                                    th { +"行番号" }
+                                    th { +"理由" }
+                                }
+                            }
+                            tbody {
+                                summary.errors.forEach { error ->
+                                    tr {
+                                        td { +error.file }
+                                        td { +error.row.toString() }
+                                        td { +error.reason }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    a(href = "/dashboard", classes = "btn btn-primary") { +"ダッシュボードへ" }
+                }
+            }
+        }
+    }
     get("/dashboard") {
         val session = call.sessions.get<UserSession>()
         if (session == null) {
@@ -110,6 +208,20 @@ fun Route.configureDashboardRouting(
                             a(href = "/", classes = "btn btn-outline-secondary btn-sm me-2") { +"トップ" }
                             a(href = "/flightlogs/export.csv", classes = "btn btn-outline-success btn-sm me-2") { +"飛行記録CSV" }
                             a(href = "/export/all.zip", classes = "btn btn-outline-success btn-sm") { +"全データZIP" }
+                        }
+                    }
+                    form(action = "/import/all.zip", method = FormMethod.post, encType = FormEncType.multipartFormData, classes = "card card-body mb-4") {
+                        h2(classes = "h6 mb-1") { +"全データZIPのインポート" }
+                        p(classes = "text-muted small mb-2") {
+                            +"エクスポートした「全データZIP」からデータを復元します。既に登録済みのデータは重複として取り込みません。"
+                        }
+                        div(classes = "d-flex flex-wrap gap-2") {
+                            fileInput(classes = "form-control w-auto") {
+                                name = "file"
+                                accept = ".zip"
+                                required = true
+                            }
+                            submitInput(classes = "btn btn-outline-success") { value = "取り込む" }
                         }
                     }
                     div(classes = "alert alert-success border-0 mb-4") {
