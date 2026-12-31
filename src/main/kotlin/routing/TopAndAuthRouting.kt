@@ -53,7 +53,7 @@ fun HTML.registerPage(captchaChallengeId: String, state: RegisterFormState) {
     val errors = state.fieldErrors
     val firstErrorField = listOf("username", "email", "password", "captchaAnswer", "agreeToTerms")
         .firstOrNull { errors.containsKey(it) }
-    head { bootstrapHead("ユーザー登録", includeSEO = true) }
+    head { bootstrapHead("ユーザー登録", includeSEO = true, noindex = true) }
     body(classes = "d-flex flex-column min-vh-100") {
         addGTMBodyScript()
         div(classes = "container mt-5") {
@@ -258,7 +258,7 @@ data class LoginFormState(
  */
 fun HTML.loginPage(state: LoginFormState) {
     val hasError = state.errorMessage != null
-    head { bootstrapHead("ログイン", includeSEO = true) }
+    head { bootstrapHead("ログイン", includeSEO = true, noindex = true) }
     body(classes = "d-flex flex-column min-vh-100") {
         addGTMBodyScript()
         div(classes = "container mt-5") {
@@ -561,7 +561,7 @@ fun BODY.addPasswordStrengthMeter() {
 }
 
 // Helper function to create Bootstrap head with CDN links and SEO meta tags
-fun HEAD.bootstrapHead(pageTitle: String, includeSEO: Boolean = false) {
+fun HEAD.bootstrapHead(pageTitle: String, includeSEO: Boolean = false, noindex: Boolean = false) {
     val fullTitle = if (pageTitle.contains("OpenDroneDiary")) pageTitle else "$pageTitle - OpenDroneDiary"
     title { +fullTitle }
     link(rel = "icon", href = "/favicon.ico", type = "image/x-icon") {
@@ -575,7 +575,11 @@ fun HEAD.bootstrapHead(pageTitle: String, includeSEO: Boolean = false) {
         meta(name = "description", content = "ドローンの飛行日誌を管理するためのオープンソースのツールです。飛行記録、日常点検、整備記録を簡単に管理できます。")
         meta(name = "keywords", content = "ドローン,飛行日誌,飛行記録,点検記録,整備記録,オープンソース,drone,flight log,inspection")
         meta(name = "author", content = "OpenDroneDiary")
-        meta(name = "robots", content = "index, follow")
+        if (noindex) {
+            meta(name = "robots", content = "noindex, nofollow")
+        } else {
+            meta(name = "robots", content = "index, follow")
+        }
         
         // Open Graph meta tags for social sharing
         meta {
@@ -599,6 +603,10 @@ fun HEAD.bootstrapHead(pageTitle: String, includeSEO: Boolean = false) {
         meta(name = "twitter:card", content = "summary")
         meta(name = "twitter:title", content = fullTitle)
         meta(name = "twitter:description", content = "ドローンの飛行日誌を管理するためのオープンソースのツールです。")
+    } else {
+        // Pages that are not public landing pages (signed-in pages, error pages,
+        // confirmation pages) must not be indexed by search engines.
+        meta(name = "robots", content = "noindex, nofollow")
     }
     
     link(rel = "stylesheet", href = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
@@ -733,6 +741,11 @@ fun Route.configureTopAndAuthRouting(
     get("/favicon.ico") {
         call.response.headers.append(HttpHeaders.CacheControl, "public, max-age=86400")
         call.respondBytes(utils.Favicon.iconBytes, utils.Favicon.contentType)
+    }
+    get("/robots.txt") {
+        // Only the public top page should be indexed. Everything else on this
+        // host is a sign-in page or a signed-in application page.
+        call.respondText(utils.RobotsTxt.content, ContentType.Text.Plain.withCharset(Charsets.UTF_8))
     }
     get("/") {
         val session = call.sessions.get<UserSession>()
@@ -1103,7 +1116,7 @@ fun Route.configureTopAndAuthRouting(
     get("/forgot-password") {
         call.respondHtml {
             lang = "ja"
-            head { bootstrapHead("パスワードリセット", includeSEO = true) }
+            head { bootstrapHead("パスワードリセット", includeSEO = true, noindex = true) }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()
                 div(classes = "container mt-5") {
@@ -1219,7 +1232,7 @@ fun Route.configureTopAndAuthRouting(
         
         call.respondHtml {
             lang = "ja"
-            head { bootstrapHead("新しいパスワード", includeSEO = true) }
+            head { bootstrapHead("新しいパスワード", includeSEO = true, noindex = true) }
             body(classes = "d-flex flex-column min-vh-100") {
                 addGTMBodyScript()
                 div(classes = "container mt-5") {
