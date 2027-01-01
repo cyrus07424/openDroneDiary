@@ -9,9 +9,17 @@ import java.net.URI
 
 object DatabaseConfig {
     fun initDatabase() {
-        val databaseUrl = System.getenv("DATABASE_URL")
-        
-        val database = if (databaseUrl != null) {
+        val databaseUrl = System.getenv("DATABASE_URL")?.takeIf { it.isNotBlank() }
+
+        val database = if (databaseUrl != null && databaseUrl.startsWith("jdbc:")) {
+            // JDBC URL が直接指定された場合はそのまま使う。
+            // Review Apps / Heroku CI では有料の Heroku Postgres アドオンを使わず、
+            // app.json からインメモリ H2 の JDBC URL を渡している。
+            Database.connect(
+                url = databaseUrl,
+                driver = if (databaseUrl.startsWith("jdbc:h2:")) "org.h2.Driver" else "org.postgresql.Driver"
+            )
+        } else if (databaseUrl != null) {
             // Parse Heroku DATABASE_URL format: postgres://user:password@host:port/database
             val uri = URI(databaseUrl)
             val host = uri.host
