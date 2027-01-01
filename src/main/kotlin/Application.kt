@@ -14,9 +14,32 @@ fun main(args: Array<String>) {
 
 fun Application.module() {
     DatabaseConfig.initDatabase()
+    install(SecurityHeaders)
     configureSessions()
     configureStatusPages()
     configureRouting()
+}
+
+// CSPは段階適用のためReport-Only。実際に使っている外部ドメイン（jsdelivr/unpkg/GTM/OSMタイル）に合わせている。
+private const val CSP_REPORT_ONLY = "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com; " +
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; " +
+    "img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://www.googletagmanager.com; " +
+    "font-src 'self' data: https://cdn.jsdelivr.net; " +
+    "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; " +
+    "frame-src https://www.googletagmanager.com; " +
+    "frame-ancestors 'none'; base-uri 'self'"
+
+val SecurityHeaders = createApplicationPlugin(name = "SecurityHeaders") {
+    onCall { call ->
+        call.response.headers.apply {
+            append(HttpHeaders.StrictTransportSecurity, "max-age=31536000; includeSubDomains")
+            append("X-Content-Type-Options", "nosniff")
+            append("X-Frame-Options", "DENY")
+            append("Referrer-Policy", "strict-origin-when-cross-origin")
+            append("Content-Security-Policy-Report-Only", CSP_REPORT_ONLY)
+        }
+    }
 }
 
 fun Application.configureSessions() {
