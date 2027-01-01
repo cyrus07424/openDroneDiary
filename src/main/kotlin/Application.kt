@@ -35,7 +35,7 @@ val SecurityHeaders = createApplicationPlugin(name = "SecurityHeaders") {
         call.response.headers.apply {
             append(HttpHeaders.StrictTransportSecurity, "max-age=31536000; includeSubDomains")
             append("X-Content-Type-Options", "nosniff")
-            append(HttpHeaders.XFrameOptions, "DENY")
+            append("X-Frame-Options", "DENY")
             append("Referrer-Policy", "strict-origin-when-cross-origin")
             append("Content-Security-Policy-Report-Only", CSP_REPORT_ONLY)
         }
